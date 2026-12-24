@@ -23,7 +23,8 @@ export function verifyMpSignature(i: {
     if (key === 'ts') ts = value;
     else if (key === 'v1') v1 = value;
   }
-  if (!ts || !v1) return false;
+  // Buffer.from(…, 'hex') trunca en el primer carácter inválido: se exige hex puro de 64.
+  if (!ts || !v1 || !/^[0-9a-f]{64}$/i.test(v1)) return false;
 
   const manifest = `id:${i.dataId.toLowerCase()};request-id:${i.xRequestId};ts:${ts};`;
   const expected = createHmac('sha256', i.secret).update(manifest).digest();

@@ -28,6 +28,9 @@ describe('verifyMpSignature', () => {
     expect(verifyMpSignature({ ...base, xSignature: undefined })).toBe(false);
     expect(verifyMpSignature({ ...base, xSignature: 'basura' })).toBe(false);
     expect(verifyMpSignature({ ...base, xSignature: 'ts=1,v1=abc' })).toBe(false);
+    // v1 válido seguido de basura: Buffer.from(…, 'hex') lo truncaría y lo aceptaría.
+    expect(verifyMpSignature({ ...base, xSignature: `${ok}zz` })).toBe(false);
+    expect(verifyMpSignature({ ...base, xSignature: `${ok}00` })).toBe(false);
     expect(verifyMpSignature({ ...base, xRequestId: undefined, xSignature: ok })).toBe(false);
   });
 });
@@ -275,6 +278,29 @@ describe('POST /api/webhooks/mercadopago', () => {
     expect(row!.status).toBe('devuelto');
     expect(await endDateOf(alumna.id)).toBe('2027-02-11');
     expect(ctx.owner.messages).toHaveLength(2);
+  });
+
+  it('un segundo pago real sobre una preferencia ya devuelta se acredita en una fila nueva', async () => {
+    const { pago, alumna } = await seed();
+    ctx.mp.setPayment('111', { status: 'approved', externalReference: pago.id, amount: 25000 });
+    await webhook('111');
+    ctx.mp.setPayment('111', { status: 'refunded', externalReference: pago.id, amount: 25000 });
+    await webhook('111');
+    expect(await endDateOf(alumna.id)).toBe('2027-02-11');
+
+    ctx.clock.set('2027-01-12T12:00:00-03:00');
+    ctx.mp.setPayment('222', { status: 'approved', externalReference: pago.id, amount: 25000 });
+    const res = await webhook('222');
+    expect(res.statusCode).toBe(200);
+
+    const rows = await ctx.db.select().from(payments);
+    expect(rows).toHaveLength(2);
+    const nuevo = rows.find((r) => r.mpPaymentId === '222');
+    expect(nuevo).toMatchObject({ status: 'aprobado', studentId: alumna.id, amount: 25000 });
+    expect(rows.find((r) => r.mpPaymentId === '111')!.status).toBe('devuelto');
+    expect(await endDateOf(alumna.id)).toBe('2027-03-13');
+    expect(ctx.owner.messages).toHaveLength(3);
+    expect(ctx.owner.messages[2]).toMatch(/^💸 Pagó María Gómez/);
   });
 
   it('si MP falla al consultar el pago: 500 para que reintente', async () => {

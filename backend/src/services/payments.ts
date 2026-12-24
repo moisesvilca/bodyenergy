@@ -205,10 +205,14 @@ export async function processMpPayment(
       .for('update');
     if (byMpId) {
       target = byMpId;
-    } else if (referenced.mpPaymentId === null || referenced.status !== 'aprobado') {
+    } else if (
+      referenced.mpPaymentId === null ||
+      (referenced.status !== 'aprobado' && referenced.status !== 'devuelto')
+    ) {
       target = referenced;
     } else {
-      // El pago referenciado ya está aprobado con otro id de MP: es un segundo pago real.
+      // El pago referenciado ya está ocupado (aprobado o devuelto) por otro id de MP:
+      // es un segundo pago real sobre la misma preferencia.
       const [created] = await tx
         .insert(payments)
         .values({
@@ -223,7 +227,13 @@ export async function processMpPayment(
     }
 
     // Un pago devuelto es terminal: un reintento viejo no lo vuelve a acreditar.
-    if (target.status === 'devuelto') return null;
+    if (target.status === 'devuelto') {
+      deps.log?.warn(
+        { mpPaymentId, paymentId: target.id, mpStatus: mp.status },
+        'Webhook ignorado: el pago ya estaba devuelto',
+      );
+      return null;
+    }
 
     if (target.status === 'aprobado') {
       // Repetido o fuera de orden: no se toca. Solo cuenta la devolución.
@@ -249,6 +259,12 @@ export async function processMpPayment(
       });
     }
 
+    if (newStatus === 'devuelto') {
+      deps.log?.warn(
+        { mpPaymentId, paymentId: target.id },
+        'Pago devuelto sin haber sido acreditado: no hay membresía que revisar',
+      );
+    }
     // Cualquier otro estado: se registra y se asocia el id de MP; sin membresía ni aviso.
     await tx.update(payments).set({ status: newStatus, mpPaymentId }).where(eq(payments.id, target.id));
     return null;

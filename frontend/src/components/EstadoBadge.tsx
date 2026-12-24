@@ -7,8 +7,9 @@ const ESTILOS: Record<Estado, { texto: string; clases: string }> = {
   sin_membresia: { texto: 'Sin membresía', clases: 'bg-stone-200 text-stone-700' },
 }
 
-export default function EstadoBadge({ estado }: { estado: Estado }) {
-  const { texto, clases } = ESTILOS[estado]
+/** Con `inactiva` se muestra la insignia gris "Inactiva" en lugar del estado de la cuota. */
+export default function EstadoBadge({ estado, inactiva = false }: { estado: Estado; inactiva?: boolean }) {
+  const { texto, clases } = inactiva ? { texto: 'Inactiva', clases: 'bg-stone-300 text-stone-600' } : ESTILOS[estado]
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${clases}`}>
       {texto}

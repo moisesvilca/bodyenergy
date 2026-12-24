@@ -142,7 +142,13 @@ export default function AlumnaFormModal({ alumna, onCerrar }: Props) {
           </div>
         </form>
       </Card>
-      {pagando && alumna && <RegistrarPagoDialog alumna={alumna} onCerrar={() => setPagando(false)} />}
+      {pagando && alumna && (
+        <RegistrarPagoDialog
+          alumna={alumna}
+          onCerrar={() => setPagando(false)}
+          onPagado={(endDate) => set('endDate', endDate)}
+        />
+      )}
     </div>
   )
 }

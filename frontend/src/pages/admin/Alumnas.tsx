@@ -28,7 +28,13 @@ export default function Alumnas() {
     return () => clearTimeout(t)
   }, [busqueda])
 
-  const { data, isPending, isError } = useAlumnas({ estado, q: q || undefined })
+  const [inactivas, setInactivas] = useState(false)
+
+  const { data, isPending, isError } = useAlumnas({
+    estado,
+    q: q || undefined,
+    ...(inactivas ? { incluirInactivas: true } : {}),
+  })
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,6 +67,16 @@ export default function Alumnas() {
             {f.texto}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={inactivas}
+          onClick={() => setInactivas((x) => !x)}
+          className={`rounded-full border border-dashed px-3 py-1 text-sm font-medium transition-colors ${
+            inactivas ? 'border-tinta bg-tinta text-white' : 'border-stone-400 bg-white text-tinta hover:bg-stone-100'
+          }`}
+        >
+          Mostrar inactivas
+        </button>
       </div>
 
       {isPending ? (
@@ -85,7 +101,7 @@ export default function Alumnas() {
                       </p>
                       <p className="text-sm text-stone-600">{vence(a)}</p>
                     </div>
-                    <EstadoBadge estado={a.estado} />
+                    <EstadoBadge estado={a.estado} inactiva={!a.isActive} />
                   </Card>
                 </button>
               </li>
@@ -113,7 +129,7 @@ export default function Alumnas() {
                   <td>{a.planName}</td>
                   <td>{vence(a)}</td>
                   <td>
-                    <EstadoBadge estado={a.estado} />
+                    <EstadoBadge estado={a.estado} inactiva={!a.isActive} />
                   </td>
                   <td className="text-right">
                     <Button

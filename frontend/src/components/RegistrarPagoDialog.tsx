@@ -5,7 +5,14 @@ import { formatFecha } from '../lib/format'
 import { usePagoManual } from '../lib/queries'
 import { Button, Card, Select } from './ui'
 
-export default function RegistrarPagoDialog({ alumna, onCerrar }: { alumna: Alumna; onCerrar: () => void }) {
+interface Props {
+  alumna: Alumna
+  onCerrar: () => void
+  /** Se llama con el nuevo vencimiento cuando el pago se registró. */
+  onPagado?: (endDate: string) => void
+}
+
+export default function RegistrarPagoDialog({ alumna, onCerrar, onPagado }: Props) {
   const [method, setMethod] = useState<'efectivo' | 'transferencia'>('efectivo')
   const pago = usePagoManual()
   const hecho = pago.isSuccess
@@ -48,7 +55,13 @@ export default function RegistrarPagoDialog({ alumna, onCerrar }: { alumna: Alum
             {hecho ? 'Cerrar' : 'Cancelar'}
           </Button>
           {!hecho && (
-            <Button disabled={ocupado} onClick={() => pago.mutate({ studentId: alumna.id, method })}>
+            <Button disabled={ocupado} onClick={() => 
+                pago.mutate(
+                  { studentId: alumna.id, method },
+                  { onSuccess: (r) => onPagado?.(r.endDate) },
+                )
+              }
+            >
               {pago.isPending ? 'Registrando…' : 'Confirmar'}
             </Button>
           )}

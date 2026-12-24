@@ -61,6 +61,26 @@ export async function getStudent(db: Db, id: number, today: string): Promise<Alu
   return row ? toAlumna(row, today) : null;
 }
 
+export interface ActiveStudentLookup {
+  student: typeof students.$inferSelect;
+  plan: typeof plans.$inferSelect;
+  membership: typeof memberships.$inferSelect | null;
+}
+
+/**
+ * Busca una alumna activa por DNI (ya normalizado). El plan es el actual de la alumna
+ * (`students.planId`); `memberships.planId` puede estar desactualizado.
+ */
+export async function findActiveStudentByDni(db: Db, dni: string): Promise<ActiveStudentLookup | null> {
+  const [row] = await db
+    .select({ student: students, plan: plans, membership: memberships })
+    .from(students)
+    .innerJoin(plans, eq(students.planId, plans.id))
+    .leftJoin(memberships, eq(memberships.studentId, students.id))
+    .where(and(eq(students.dni, dni), eq(students.isActive, true)));
+  return row ?? null;
+}
+
 async function validate(db: Db, input: AlumnaInput, excludeId?: number): Promise<string> {
   const dni = normalizeDni(input.dni);
   if (dni === null) throw new HttpError(400, 'DNI inválido');

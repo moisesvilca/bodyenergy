@@ -73,7 +73,18 @@ describe('login del dueño', () => {
     }
   });
 
-  it.todo('GET /api/admin/planes: 401 sin token y 200 con authHeader() (llega en la Task 7)');
+  it('GET /api/admin/planes: 401 sin token y 200 con authHeader()', async () => {
+    const sin = await ctx.app.inject({ method: 'GET', url: '/api/admin/planes' });
+    expect(sin.statusCode).toBe(401);
+    const otro = await createTestContext();
+    try {
+      const ok = await otro.app.inject({ method: 'GET', url: '/api/admin/planes', headers: await authHeader(otro) });
+      expect(ok.statusCode).toBe(200);
+      expect(ok.json()).toEqual([]);
+    } finally {
+      await otro.close();
+    }
+  });
 });
 
 describe('ensureAdmin', () => {

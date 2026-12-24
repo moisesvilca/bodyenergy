@@ -1,7 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import { buildApp } from '../src/app.js';
 import { loadConfig, type Config } from '../src/config.js';
-import { createDb } from '../src/db/client.js';
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import type { Db } from '../src/db/client.js';
+import * as schema from '../src/db/schema.js';
 import { ensureAdmin } from '../src/services/auth.js';
 import { FakeClock, FakeEmail, FakeMp, FakeOwner } from './fakes.js';
 
@@ -35,10 +39,22 @@ export async function authHeader(
   return { authorization: `Bearer ${res.json().token}` };
 }
 
+// Base migrada una sola vez por worker; cada test recibe un clon aislado.
+let template: Promise<PGlite> | undefined;
+
+async function freshDb(): Promise<{ db: Db; close(): Promise<void> }> {
+  template ??= (async () => {
+    const client = new PGlite();
+    await migrate(drizzle(client, { schema }), { migrationsFolder: migrationsDir });
+    return client;
+  })();
+  const clone = (await (await template).clone()) as PGlite;
+  return { db: drizzle(clone, { schema }) as unknown as Db, close: () => clone.close() };
+}
+
 export async function createTestContext(overrides: Partial<Config> = {}) {
   const config = testConfig(overrides);
-  // PGlite en memoria: sin databaseUrl ni pgliteDir.
-  const { db, close: closeDb } = await createDb({ migrationsDir: config.migrationsDir });
+  const { db, close: closeDb } = await freshDb();
   const mp = new FakeMp();
   const owner = new FakeOwner();
   const email = new FakeEmail();

@@ -307,4 +307,73 @@ describe('POST /api/webhooks/mercadopago', () => {
     const res = await webhook('999'); // FakeMp lanza: no está cargado
     expect(res.statusCode).toBe(500);
   });
+
+  it('si MP no conoce el pago (404): 200 y no cambia nada', async () => {
+    const { alumna } = await seed();
+    ctx.mp.unknownIds.add('123456');
+    const res = await webhook('123456');
+    expect(res.statusCode).toBe(200);
+    expect(await endDateOf(alumna.id)).toBe('2027-01-12');
+    expect(ctx.owner.messages).toEqual([]);
+  });
+
+  it('charged_back después de aprobado: queda devuelto, sin renovar y con aviso', async () => {
+    const { pago, alumna } = await seed();
+    ctx.mp.setPayment('111', { status: 'approved', externalReference: pago.id, amount: 25000 });
+    await webhook('111');
+    ctx.mp.setPayment('111', { status: 'charged_back', externalReference: pago.id, amount: 25000 });
+    const res = await webhook('111');
+    expect(res.statusCode).toBe(200);
+    const [row] = await ctx.db.select().from(payments).where(eq(payments.id, pago.id));
+    expect(row!.status).toBe('devuelto');
+    expect(await endDateOf(alumna.id)).toBe('2027-02-11');
+    expect(ctx.owner.messages).toHaveLength(2);
+    expect(ctx.owner.messages[1]).toMatch(/^⚠️ Se devolvió/);
+  });
+
+  it('cancelled: queda cancelado, sin renovar y sin aviso', async () => {
+    const { pago, alumna } = await seed();
+    ctx.mp.setPayment('111', { status: 'cancelled', externalReference: pago.id, amount: 25000 });
+    const res = await webhook('111');
+    expect(res.statusCode).toBe(200);
+    const [row] = await ctx.db.select().from(payments).where(eq(payments.id, pago.id));
+    expect(row!.status).toBe('cancelado');
+    expect(await endDateOf(alumna.id)).toBe('2027-01-12');
+    expect(ctx.owner.messages).toEqual([]);
+  });
+
+  it('redondea el monto de MP al guardarlo', async () => {
+    const { pago } = await seed();
+    ctx.mp.setPayment('111', { status: 'approved', externalReference: pago.id, amount: 25000.4 });
+    await webhook('111');
+    const [row] = await ctx.db.select().from(payments).where(eq(payments.id, pago.id));
+    expect(row!.amount).toBe(25000);
+    expect(ctx.owner.messages[0]).not.toContain('Monto recibido menor');
+  });
+
+  it('un monto menor al del plan se guarda y el aviso lo advierte', async () => {
+    const { pago } = await seed();
+    ctx.mp.setPayment('111', { status: 'approved', externalReference: pago.id, amount: 20000 });
+    await webhook('111');
+    const [row] = await ctx.db.select().from(payments).where(eq(payments.id, pago.id));
+    expect(row!.amount).toBe(20000);
+    expect(ctx.owner.messages[0]).toContain(
+      '\n⚠️ Monto recibido menor al del plan ($20.000 de $25.000)',
+    );
+  });
+
+  it('el reintento de un intento reemplazado no crea filas nuevas', async () => {
+    const { pago } = await seed();
+    ctx.mp.setPayment('111', { status: 'rejected', externalReference: pago.id, amount: 25000 });
+    await webhook('111');
+    ctx.mp.setPayment('222', { status: 'approved', externalReference: pago.id, amount: 25000 });
+    await webhook('222');
+    expect(await ctx.db.select().from(payments)).toHaveLength(1);
+
+    // Reintento de A (rechazado) sobre una referencia ya aprobada por B.
+    await webhook('111');
+    const rows = await ctx.db.select().from(payments);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: 'aprobado', mpPaymentId: '222' });
+  });
 });

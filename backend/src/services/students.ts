@@ -129,7 +129,7 @@ export async function createStudent(db: Db, input: AlumnaInput, today: string): 
 /** `endDate: null` deja la membresía como está. */
 export async function updateStudent(db: Db, id: number, input: AlumnaInput, today: string): Promise<Alumna> {
   const [existente] = await db.select({ id: students.id }).from(students).where(eq(students.id, id));
-  if (!existente) throw new HttpError(404, 'Alumna inexistente');
+  if (!existente) throw new HttpError(404, 'No encontrado');
   const dni = await validate(db, input, id);
   try {
     await db.transaction(async (tx) => {

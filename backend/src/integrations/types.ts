@@ -8,6 +8,17 @@ export type MpStatus =
   | 'refunded'
   | 'charged_back';
 
+/**
+ * Mercado Pago no conoce ese pago (404). Sin `statusCode`, a propósito: no es un
+ * error HTTP de nuestra API. El webhook lo trata como pago desconocido y responde 200.
+ */
+export class MpPaymentNotFound extends Error {
+  constructor(mpPaymentId: string) {
+    super(`Mercado Pago no conoce el pago ${mpPaymentId}`);
+    this.name = 'MpPaymentNotFound';
+  }
+}
+
 export interface MercadoPagoGateway {
   createPreference(i: {
     paymentId: string;

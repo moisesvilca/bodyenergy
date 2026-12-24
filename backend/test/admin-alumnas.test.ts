@@ -63,6 +63,7 @@ describe('ABM de planes y alumnas', () => {
       payload: { name: 'X', price: 1, durationDays: 1, isActive: true },
     });
     expect(no.statusCode).toBe(404);
+    expect(no.json()).toEqual({ error: 'No encontrado' });
   });
 
   it('crea una alumna con DNI con puntos, por_vencer, sin pagos', async () => {
@@ -129,6 +130,7 @@ describe('ABM de planes y alumnas', () => {
       payload: { ...base, dni: '11111111' },
     });
     expect(no.statusCode).toBe(404);
+    expect(no.json()).toEqual({ error: 'No encontrado' });
     await crear();
     const otra = (await crear({ dni: '40111222' })).json();
     const dup = await ctx.app.inject({

@@ -17,6 +17,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
   return {
     ...loadConfig({}),
     migrationsDir,
+    logLevel: 'silent',
     // Directorio inexistente: por defecto los tests no sirven archivos estáticos.
     staticDir: '/no-existe/frontend/dist',
     jwtSecret: 'test-secret',

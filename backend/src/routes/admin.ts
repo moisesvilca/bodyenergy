@@ -32,28 +32,34 @@ const pagosQuerySchema = z.object({
   estado: pagoEstadoSchema.optional(),
 });
 
-export async function adminRoutes(
-  api: FastifyInstance,
-  deps: { db: Db; clock: Clock; owner: OwnerNotifier; timezone: string },
-): Promise<void> {
+type AdminDeps = { db: Db; clock: Clock; owner: OwnerNotifier; timezone: string };
+
+/** Todo el grupo `/api/admin` va detrás de `requireAdmin`: una ruta nueva nace protegida. */
+export async function adminRoutes(api: FastifyInstance, deps: AdminDeps): Promise<void> {
+  await api.register(async (admin) => {
+    admin.addHook('onRequest', api.requireAdmin);
+    await protectedRoutes(admin, deps);
+  });
+}
+
+async function protectedRoutes(api: FastifyInstance, deps: AdminDeps): Promise<void> {
   const { db, clock, owner, timezone } = deps;
-  const guard = { preHandler: api.requireAdmin };
 
-  api.get('/admin/planes', guard, async (): Promise<Plan[]> => listPlans(db));
+  api.get('/admin/planes', async (): Promise<Plan[]> => listPlans(db));
 
-  api.post('/admin/planes', guard, async (req, reply): Promise<Plan> => {
+  api.post('/admin/planes', async (req, reply): Promise<Plan> => {
     const plan = await createPlan(db, planInputSchema.parse(req.body));
     return reply.status(201).send(plan);
   });
 
-  api.put('/admin/planes/:id', guard, async (req): Promise<Plan> => {
+  api.put('/admin/planes/:id', async (req): Promise<Plan> => {
     const { id } = idSchema.parse(req.params);
     const plan = await updatePlan(db, id, planInputSchema.parse(req.body));
-    if (!plan) throw new HttpError(404, 'Plan inexistente');
+    if (!plan) throw new HttpError(404, 'No encontrado');
     return plan;
   });
 
-  api.get('/admin/alumnas', guard, async (req): Promise<Alumna[]> => {
+  api.get('/admin/alumnas', async (req): Promise<Alumna[]> => {
     const f = filtrosSchema.parse(req.query);
     return listStudents(db, clock.today(), {
       estado: f.estado,
@@ -62,31 +68,31 @@ export async function adminRoutes(
     });
   });
 
-  api.post('/admin/alumnas', guard, async (req, reply): Promise<Alumna> => {
+  api.post('/admin/alumnas', async (req, reply): Promise<Alumna> => {
     const alumna = await createStudent(db, alumnaInputSchema.parse(req.body), clock.today());
     return reply.status(201).send(alumna);
   });
 
-  api.put('/admin/alumnas/:id', guard, async (req): Promise<Alumna> => {
+  api.put('/admin/alumnas/:id', async (req): Promise<Alumna> => {
     const { id } = idSchema.parse(req.params);
     return updateStudent(db, id, alumnaInputSchema.parse(req.body), clock.today());
   });
 
-  api.post('/admin/pagos/manual', guard, async (req): Promise<PagoManualResponse> => {
+  api.post('/admin/pagos/manual', async (req): Promise<PagoManualResponse> => {
     const { studentId, method } = pagoManualRequestSchema.parse(req.body);
     return registerManualPayment(db, clock, studentId, method);
   });
 
-  api.get('/admin/pagos', guard, async (req): Promise<PagosResponse> => {
+  api.get('/admin/pagos', async (req): Promise<PagosResponse> => {
     const q = pagosQuerySchema.parse(req.query);
     return listPayments(db, timezone, { mes: q.mes ?? clock.today().slice(0, 7), estado: q.estado });
   });
 
-  api.get('/admin/resumen', guard, async (): Promise<ResumenResponse> =>
+  api.get('/admin/resumen', async (): Promise<ResumenResponse> =>
     buildResumen(db, timezone, clock.today()),
   );
 
-  api.post('/admin/telegram/prueba', guard, async (req) => {
+  api.post('/admin/telegram/prueba', async (req) => {
     try {
       await owner.send('✅ Body Energy: los avisos de pagos llegan a este chat.');
     } catch (err) {

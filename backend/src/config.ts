@@ -1,5 +1,9 @@
 export interface Config {
   isProduction: boolean;
+  /** Nivel del logger de Fastify (`silent` en los tests). */
+  logLevel: string;
+  /** Saltos de proxy confiables para `req.ip` (0 = no confiar en X-Forwarded-For). */
+  trustProxy: number;
   port: number;
   publicUrl: string;
   jwtSecret: string;
@@ -50,14 +54,23 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     }
   }
 
+  const jwtSecret = opt(env, 'JWT_SECRET') ?? 'dev-secret';
+  if (isProduction && jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET debe tener al menos 32 caracteres');
+  }
+  const trustProxy = int(env, 'TRUST_PROXY', 1);
+  if (trustProxy < 0) throw new Error('TRUST_PROXY tiene que ser un número entero mayor o igual a 0');
+
   const adminEmail = opt(env, 'ADMIN_EMAIL');
   const adminPassword = opt(env, 'ADMIN_PASSWORD');
 
   return {
     isProduction,
+    logLevel: 'info',
+    trustProxy,
     port: int(env, 'PORT', 3000),
-    publicUrl: opt(env, 'PUBLIC_URL') ?? 'http://localhost:5173',
-    jwtSecret: opt(env, 'JWT_SECRET') ?? 'dev-secret',
+    publicUrl: (opt(env, 'PUBLIC_URL') ?? 'http://localhost:5173').replace(/\/+$/, ''),
+    jwtSecret,
     timezone: opt(env, 'TZ_GIMNASIO') ?? 'America/Argentina/Cordoba',
     reminderHour: int(env, 'REMINDER_HOUR', 9),
     databaseUrl: opt(env, 'DATABASE_URL'),

@@ -30,7 +30,12 @@ declare module 'fastify' {
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config } = deps;
-  const app = Fastify({ trustProxy: true, logger: config.isProduction });
+  // trustProxy numérico: solo se confía en N saltos de proxy, así el cliente no puede
+  // falsificar su IP con X-Forwarded-For para evitar los límites de pedidos.
+  const app = Fastify({
+    trustProxy: config.trustProxy > 0 ? (_addr: string, hop: number) => hop < config.trustProxy : false,
+    logger: { level: config.logLevel },
+  });
 
   // Un cuerpo JSON vacío es `undefined` (no 400); el resto se parsea normal.
   app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {

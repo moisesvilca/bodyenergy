@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIntegrations } from '../src/integrations/index.js';
 import { createMercadoPago } from '../src/integrations/mercadopago.js';
 import { createTelegram } from '../src/integrations/telegram.js';
+import { MpPaymentNotFound } from '../src/integrations/types.js';
 import { testConfig } from './helpers.js';
 
 const sdk = vi.hoisted(() => ({
@@ -29,6 +30,12 @@ describe('createTelegram', () => {
     expect(url).toBe('https://api.telegram.org/botT/sendMessage');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({ chat_id: '42', text: 'hola' });
+  });
+
+  it('manda el fetch con un signal de timeout', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    await createTelegram({ botToken: 'T', chatId: '42' }, fetchMock as unknown as typeof fetch).send('hola');
+    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it('rechaza si Telegram responde con error', async () => {
@@ -102,7 +109,7 @@ describe('createMercadoPago', () => {
   });
 
   it('un error del SDK sale como Error plano, sin statusCode', async () => {
-    sdk.get.mockRejectedValue(Object.assign(new Error('not found'), { statusCode: 404, status: 404 }));
+    sdk.get.mockRejectedValue(Object.assign(new Error('boom'), { statusCode: 500, status: 500 }));
     sdk.create.mockRejectedValue({ message: 'bad request', status: 400, statusCode: 400 });
     const mp = createMercadoPago({ accessToken: 'tok', publicUrl: 'https://gym.test' });
 
@@ -115,5 +122,14 @@ describe('createMercadoPago', () => {
       .catch((e) => e);
     expect(e2).toBeInstanceOf(Error);
     expect(e2).not.toHaveProperty('statusCode');
+    expect(e1).not.toBeInstanceOf(MpPaymentNotFound);
+  });
+
+  it('un 404 de MP al consultar el pago sale como MpPaymentNotFound, sin statusCode', async () => {
+    sdk.get.mockRejectedValue({ message: 'Payment not found', status: 404 });
+    const mp = createMercadoPago({ accessToken: 'tok', publicUrl: 'https://gym.test' });
+    const err = await mp.getPayment('123456').catch((e) => e);
+    expect(err).toBeInstanceOf(MpPaymentNotFound);
+    expect(err).not.toHaveProperty('statusCode');
   });
 });

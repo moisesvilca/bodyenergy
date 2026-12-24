@@ -41,7 +41,11 @@ export async function webhookRoutes(
         dataId,
         secret,
       });
-    if (!valid) throw new HttpError(401, 'Firma inválida');
+    if (!valid) {
+      // Nunca se loguea el secreto ni la firma: solo qué pago y qué pedido fueron.
+      req.log.warn({ dataId, requestId: header('x-request-id') }, 'Firma de Mercado Pago inválida');
+      throw new HttpError(401, 'Firma inválida');
+    }
 
     // Si falla, el 500 hace que Mercado Pago reintente el webhook.
     await processMpPayment({ ...deps, log: req.log }, dataId);

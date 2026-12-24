@@ -1,5 +1,5 @@
 import type { Estado } from '@bodyenergy/shared';
-import { addDays, diffDays } from './dates';
+import { addDays, diffDays } from './dates.js';
 
 /** Días de anticipación en los que una membresía pasa a "por vencer". */
 const DIAS_POR_VENCER = 3;

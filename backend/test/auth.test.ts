@@ -42,6 +42,25 @@ describe('login del dueño', () => {
     expect(res.json()).toEqual({ error: 'Demasiados intentos. Esperá un minuto.' });
   });
 
+  it('con TRUST_PROXY=1, un X-Forwarded-For distinto en cada intento no evita el límite', async () => {
+    const otro = await createTestContext({ trustProxy: 1 });
+    try {
+      await ensureAdmin(otro.db, { email: 'dueno@test.com', password: 'clave-segura' });
+      const intento = (n: number) =>
+        otro.app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          // El cliente falsifica el primer valor; el proxy (1 salto) agrega la IP real al final.
+          headers: { 'x-forwarded-for': `10.0.0.${n}, 9.9.9.9` },
+          payload: { email: 'dueno@test.com', password: 'mal' },
+        });
+      for (let i = 1; i <= 5; i++) expect((await intento(i)).statusCode).toBe(401);
+      expect((await intento(6)).statusCode).toBe(429);
+    } finally {
+      await otro.close();
+    }
+  });
+
   it('requireAdmin: sin token 401, token inválido 401, con token pasa', async () => {
     // App aparte (sin `ready`) para poder registrar una ruta protegida mínima.
     const app = await buildApp(ctx);

@@ -1,5 +1,5 @@
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
-import type { MercadoPagoGateway, MpStatus } from './types.js';
+import { MpPaymentNotFound, type MercadoPagoGateway, type MpStatus } from './types.js';
 
 /**
  * Error plano: sin `statusCode`, para que el manejador de errores responda 500
@@ -49,6 +49,11 @@ export function createMercadoPago(cfg: { accessToken: string; publicUrl: string 
           amount: res.transaction_amount ?? 0,
         };
       } catch (err) {
+        const status =
+          typeof err === 'object' && err !== null
+            ? ((err as { status?: unknown }).status ?? (err as { statusCode?: unknown }).statusCode)
+            : undefined;
+        if (status === 404) throw new MpPaymentNotFound(mpPaymentId);
         throw wrap('consultar el pago', err);
       }
     },

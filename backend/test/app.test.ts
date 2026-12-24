@@ -109,6 +109,37 @@ describe('loadConfig', () => {
     expect(c.admin).toBeUndefined();
   });
 
+  it('normaliza PUBLIC_URL sin barras al final', () => {
+    expect(loadConfig({ PUBLIC_URL: 'https://gym.test//' }).publicUrl).toBe('https://gym.test');
+  });
+
+  it('TRUST_PROXY: 1 por defecto, numérico, y 0 lo deshabilita', () => {
+    expect(loadConfig({}).trustProxy).toBe(1);
+    expect(loadConfig({ TRUST_PROXY: '0' }).trustProxy).toBe(0);
+    expect(loadConfig({ TRUST_PROXY: '2' }).trustProxy).toBe(2);
+    expect(() => loadConfig({ TRUST_PROXY: 'x' })).toThrow(/TRUST_PROXY/);
+  });
+
+  it('el logger está en info por defecto', () => {
+    expect(loadConfig({}).logLevel).toBe('info');
+  });
+
+  it('en producción exige un JWT_SECRET de al menos 32 caracteres', () => {
+    const base = {
+      NODE_ENV: 'production',
+      PUBLIC_URL: 'https://gym.test',
+      DATABASE_URL: 'postgres://x',
+      MP_ACCESS_TOKEN: 'a',
+      MP_WEBHOOK_SECRET: 'b',
+      TELEGRAM_BOT_TOKEN: 'c',
+      TELEGRAM_CHAT_ID: 'd',
+    };
+    expect(() => loadConfig({ ...base, JWT_SECRET: 'corto' })).toThrow(
+      'JWT_SECRET debe tener al menos 32 caracteres',
+    );
+    expect(loadConfig({ ...base, JWT_SECRET: 'x'.repeat(32) }).jwtSecret).toHaveLength(32);
+  });
+
   it('lee admin solo si están email y password', () => {
     const c = loadConfig({ ADMIN_EMAIL: 'a@b.c', ADMIN_PASSWORD: 'x' });
     expect(c.admin).toEqual({ email: 'a@b.c', password: 'x' });

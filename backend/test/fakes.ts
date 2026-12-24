@@ -1,11 +1,12 @@
 import { todayIn } from '../src/domain/dates.js';
 import type { Config } from '../src/config.js';
-import type {
-  Clock,
-  EmailSender,
-  MercadoPagoGateway,
-  MpStatus,
-  OwnerNotifier,
+import {
+  MpPaymentNotFound,
+  type Clock,
+  type EmailSender,
+  type MercadoPagoGateway,
+  type MpStatus,
+  type OwnerNotifier,
 } from '../src/integrations/types.js';
 
 export interface FakePaymentData {
@@ -17,6 +18,8 @@ export interface FakePaymentData {
 export class FakeMp implements MercadoPagoGateway {
   preferences: Array<{ paymentId: string; title: string; amount: number; planId: number }> = [];
   getPaymentCalls: string[] = [];
+  /** Ids que Mercado Pago responde como inexistentes (404). */
+  unknownIds = new Set<string>();
   private payments = new Map<string, FakePaymentData>();
 
   setPayment(id: string, data: FakePaymentData): void {
@@ -31,6 +34,7 @@ export class FakeMp implements MercadoPagoGateway {
   async getPayment(mpPaymentId: string) {
     this.getPaymentCalls.push(mpPaymentId);
     const data = this.payments.get(mpPaymentId);
+    if (this.unknownIds.has(mpPaymentId)) throw new MpPaymentNotFound(mpPaymentId);
     if (!data) throw new Error(`Pago ${mpPaymentId} no encontrado en FakeMp`);
     return { id: mpPaymentId, ...data };
   }

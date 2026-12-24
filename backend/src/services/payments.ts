@@ -5,8 +5,13 @@ import { memberships, payments, plans, students } from '../db/schema.js';
 import { normalizeDni } from '../domain/dni.js';
 import { renewEndDate } from '../domain/membership.js';
 import { HttpError } from '../errors.js';
-import type { MercadoPagoGateway, MpStatus, OwnerNotifier } from '../integrations/types.js';
-import { pagoAprobadoMsg, pagoDevueltoMsg } from './messages.js';
+import {
+  MpPaymentNotFound,
+  type MercadoPagoGateway,
+  type MpStatus,
+  type OwnerNotifier,
+} from '../integrations/types.js';
+import { formatARS, pagoAprobadoMsg, pagoDevueltoMsg } from './messages.js';
 import { findActiveStudentByDni } from './students.js';
 
 /** Subconjunto del logger de Fastify (pino) que usan los servicios. */
@@ -83,6 +88,8 @@ export interface AppliedPayment {
   lastName: string;
   planName: string;
   amount: number;
+  /** Monto del pago local antes de acreditar (el del plan al iniciar el pago). */
+  esperado: number;
   endDate: string;
   duplicado: boolean;
 }
@@ -138,7 +145,7 @@ export async function applyApprovedPayment(
       .onConflictDoUpdate({ target: memberships.studentId, set: { planId: plan.id, endDate } });
   }
 
-  const amount = ctx.amount ?? payment.amount;
+  const amount = ctx.amount !== undefined ? Math.round(ctx.amount) : payment.amount;
   await tx
     .update(payments)
     .set({
@@ -154,6 +161,7 @@ export async function applyApprovedPayment(
     lastName: student.lastName,
     planName: plan.name,
     amount,
+    esperado: payment.amount,
     endDate,
     duplicado: otroReciente !== undefined,
   };
@@ -208,7 +216,17 @@ export async function processMpPayment(
   },
   mpPaymentId: string,
 ): Promise<void> {
-  const mp = await deps.mp.getPayment(mpPaymentId);
+  let mp: Awaited<ReturnType<MercadoPagoGateway['getPayment']>>;
+  try {
+    mp = await deps.mp.getPayment(mpPaymentId);
+  } catch (err) {
+    if (err instanceof MpPaymentNotFound) {
+      // Un 404 no se arregla reintentando (p. ej. la simulación del panel de MP): se confirma con 200.
+      deps.log?.warn({ mpPaymentId }, 'Mercado Pago no conoce ese pago');
+      return;
+    }
+    throw err;
+  }
   const reference = mp.externalReference;
   if (!reference || !UUID_RE.test(reference)) {
     deps.log?.warn({ mpPaymentId, externalReference: reference }, 'Pago de MP con referencia desconocida');
@@ -245,14 +263,22 @@ export async function processMpPayment(
     ) {
       target = referenced;
     } else {
-      // El pago referenciado ya está ocupado (aprobado o devuelto) por otro id de MP:
-      // es un segundo pago real sobre la misma preferencia.
+      // El pago referenciado ya está ocupado (aprobado o devuelto) por otro id de MP.
+      // Solo un pago aprobado es un segundo pago real; el reintento de un intento
+      // rechazado, pendiente, etc. no merece una fila nueva.
+      if (newStatus !== 'aprobado') {
+        deps.log?.warn(
+          { mpPaymentId, paymentId: referenced.id, mpStatus: mp.status },
+          'Webhook ignorado: el pago referenciado ya está ocupado por otro pago de MP',
+        );
+        return null;
+      }
       const [created] = await tx
         .insert(payments)
         .values({
           studentId: referenced.studentId,
           planId: referenced.planId,
-          amount: mp.amount,
+          amount: referenced.amount,
           method: 'mercadopago',
           status: 'pendiente',
         })
@@ -283,7 +309,7 @@ export async function processMpPayment(
 
     if (newStatus === 'aprobado') {
       const applied = await applyApprovedPayment(tx, target, { now, today, mpPaymentId, amount: mp.amount });
-      return pagoAprobadoMsg({
+      let msg = pagoAprobadoMsg({
         nombre: applied.firstName,
         apellido: applied.lastName,
         plan: applied.planName,
@@ -291,6 +317,14 @@ export async function processMpPayment(
         endDate: applied.endDate,
         duplicado: applied.duplicado,
       });
+      if (applied.amount < applied.esperado) {
+        deps.log?.warn(
+          { mpPaymentId, paymentId: target.id, recibido: applied.amount, esperado: applied.esperado },
+          'Monto recibido menor al del plan',
+        );
+        msg += `\n⚠️ Monto recibido menor al del plan (${formatARS(applied.amount)} de ${formatARS(applied.esperado)})`;
+      }
+      return msg;
     }
 
     if (newStatus === 'devuelto') {

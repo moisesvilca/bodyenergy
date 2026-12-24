@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
@@ -20,10 +21,16 @@ export interface CreateDbOptions {
 export async function createDb(opts: CreateDbOptions): Promise<{ db: Db; close(): Promise<void> }> {
   if (opts.databaseUrl) {
     const pool = new pg.Pool({ connectionString: opts.databaseUrl });
+    // Neon cierra las conexiones inactivas: se loguea el error y no se tumba el proceso.
+    pool.on('error', (err) => {
+      console.error('[db] error en una conexión inactiva del pool:', err.message);
+    });
     const db = drizzlePg(pool, { schema });
     await migratePg(db, { migrationsFolder: opts.migrationsDir });
     return { db, close: () => pool.end() };
   }
+  // PGlite no crea los directorios intermedios (`.data/pglite`).
+  if (opts.pgliteDir) mkdirSync(opts.pgliteDir, { recursive: true });
   const client = new PGlite(opts.pgliteDir);
   const db = drizzlePglite(client, { schema });
   await migratePglite(db, { migrationsFolder: opts.migrationsDir });

@@ -24,8 +24,6 @@ const REQUIRED_IN_PRODUCTION = [
   'MP_WEBHOOK_SECRET',
   'TELEGRAM_BOT_TOKEN',
   'TELEGRAM_CHAT_ID',
-  'SMTP_USER',
-  'SMTP_PASSWORD',
 ] as const;
 
 /** Un valor vacío cuenta como ausente. */

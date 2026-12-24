@@ -1,24 +1,25 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../../lib/api'
-import type { MembershipSummary, StartPaymentResponse } from '../../lib/types'
+import { formatARS, formatFecha } from '../../lib/format'
+import type { IniciarPagoResponse, MembresiaResponse } from '@bodyenergy/shared'
 
 export default function Pagar() {
   const [documento, setDocumento] = useState('')
 
   const lookup = useMutation({
     mutationFn: (doc: string) =>
-      api<MembershipSummary>('/public/membresia', {
+      api<MembresiaResponse>('/public/membresia', {
         method: 'POST',
         body: JSON.stringify({ documento: doc }),
       }),
   })
 
   const pay = useMutation({
-    mutationFn: (planId: number) =>
-      api<StartPaymentResponse>('/pagos/iniciar', {
+    mutationFn: () =>
+      api<IniciarPagoResponse>('/pagos/iniciar', {
         method: 'POST',
-        body: JSON.stringify({ documento, planId }),
+        body: JSON.stringify({ documento }),
       }),
     onSuccess: (r) => {
       window.location.href = r.checkoutUrl
@@ -29,7 +30,7 @@ export default function Pagar() {
 
   return (
     <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-4 text-2xl font-bold">BodyEnergy – Pagar membresía</h1>
+      <h1 className="mb-4 text-2xl font-bold">BodyEnergy â€“ Pagar membresÃ­a</h1>
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -56,13 +57,13 @@ export default function Pagar() {
         <section className="mt-6 rounded border p-4">
           <p>Hola, {m.firstName}</p>
           <p>
-            Plan {m.planName} – ${m.price}
+            Plan {m.planName} - {formatARS(m.price)}
           </p>
-          <p>Vence: {new Date(m.endDate).toLocaleDateString()}</p>
+          <p>Vence: {m.endDate ? formatFecha(m.endDate) : '-'}</p>
           <button
             className="mt-4 w-full rounded bg-blue-600 py-2 text-white"
             disabled={pay.isPending}
-            onClick={() => pay.mutate(m.planId)}
+            onClick={() => pay.mutate()}
           >
             Pagar con Mercado Pago
           </button>

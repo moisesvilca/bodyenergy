@@ -61,7 +61,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       api.get('/health', async () => ({ ok: true }));
       await api.register(authRoutes, { db: deps.db });
       await api.register(adminRoutes, { db: deps.db, clock: deps.clock });
-      await api.register(publicRoutes, { db: deps.db, clock: deps.clock });
+      await api.register(publicRoutes, { db: deps.db, clock: deps.clock, mp: deps.mp });
       // Las rutas de cada task se registran acá (routes/*.ts).
       api.all('/*', async (_req, reply) => reply.status(404).send({ error: 'No encontrado' }));
     },

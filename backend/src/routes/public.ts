@@ -1,13 +1,22 @@
-import { membresiaRequestSchema, type MembresiaResponse } from '@bodyenergy/shared';
+import {
+  iniciarPagoRequestSchema,
+  membresiaRequestSchema,
+  type IniciarPagoResponse,
+  type MembresiaResponse,
+} from '@bodyenergy/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Db } from '../db/client.js';
 import { normalizeDni } from '../domain/dni.js';
 import { membershipStatus } from '../domain/membership.js';
 import { HttpError } from '../errors.js';
-import type { Clock } from '../integrations/types.js';
+import type { Clock, MercadoPagoGateway } from '../integrations/types.js';
+import { startPayment } from '../services/payments.js';
 import { findActiveStudentByDni } from '../services/students.js';
 
-export async function publicRoutes(api: FastifyInstance, deps: { db: Db; clock: Clock }): Promise<void> {
+export async function publicRoutes(
+  api: FastifyInstance,
+  deps: { db: Db; clock: Clock; mp: MercadoPagoGateway },
+): Promise<void> {
   api.post(
     '/public/membresia',
     { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
@@ -26,6 +35,16 @@ export async function publicRoutes(api: FastifyInstance, deps: { db: Db; clock: 
         endDate,
         estado: membershipStatus(endDate, deps.clock.today()),
       };
+    },
+  );
+
+  api.post(
+    '/pagos/iniciar',
+    { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+    async (req): Promise<IniciarPagoResponse> => {
+      // Zod descarta las claves desconocidas (por ejemplo `planId`).
+      const { documento } = iniciarPagoRequestSchema.parse(req.body);
+      return startPayment(deps, documento);
     },
   );
 }

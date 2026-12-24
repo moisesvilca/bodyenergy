@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 
 const campo =
@@ -20,16 +21,30 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   error?: string | null
+  hint?: string
 }
 
-export function Input({ label, error, id, className = '', ...props }: InputProps) {
-  const inputId = id ?? props.name ?? label
+export function Input({ label, error, hint, id, className = '', ...props }: InputProps) {
+  const autoId = useId()
+  const inputId = id ?? autoId
+  const ayudaId = hint ? `${inputId}-ayuda` : undefined
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
-      <input id={inputId} className={`${campo} ${className}`} aria-invalid={error ? true : undefined} {...props} />
+      <input
+        id={inputId}
+        className={`${campo} ${className}`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={ayudaId}
+        {...props}
+      />
+      {hint && (
+        <p id={ayudaId} className="text-xs text-stone-500">
+          {hint}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -44,7 +59,8 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export function Select({ label, id, className = '', children, ...props }: SelectProps) {
-  const selectId = id ?? props.name ?? label
+  const autoId = useId()
+  const selectId = id ?? autoId
   return (
     <div className="flex flex-col gap-1">
       {label && (

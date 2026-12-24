@@ -1,10 +1,10 @@
 import type { Alumna, Pago } from '@bodyenergy/shared'
 import { useState } from 'react'
+import RegistrarPagoDialog from '../../components/RegistrarPagoDialog'
 import EstadoBadge from '../../components/EstadoBadge'
-import { Button, Card, Select } from '../../components/ui'
-import { ApiError } from '../../lib/api'
+import { Button, Card } from '../../components/ui'
 import { formatARS, formatFecha } from '../../lib/format'
-import { usePagoManual, useResumen } from '../../lib/queries'
+import { useResumen } from '../../lib/queries'
 
 const METODOS: Record<Pago['method'], string> = {
   mercadopago: 'Mercado Pago',
@@ -18,59 +18,6 @@ function Tarjeta({ titulo, valor }: { titulo: string; valor: string }) {
       <p className="text-sm text-stone-600">{titulo}</p>
       <p className="font-display text-4xl leading-none text-tinta">{valor}</p>
     </Card>
-  )
-}
-
-function RegistrarPago({ alumna, onCerrar }: { alumna: Alumna; onCerrar: () => void }) {
-  const [method, setMethod] = useState<'efectivo' | 'transferencia'>('efectivo')
-  const pago = usePagoManual()
-  const hecho = pago.isSuccess
-  const ocupado = pago.isPending || hecho
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Registrar pago"
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-4 md:items-center"
-    >
-      <Card className="w-full max-w-sm">
-        <h2 className="mb-1 font-display text-2xl">Registrar pago</h2>
-        <p className="mb-3 text-sm text-stone-600">
-          {alumna.firstName} {alumna.lastName} · {alumna.planName}
-        </p>
-        {hecho ? (
-          <p role="status" className="mb-3 font-semibold text-green-700">
-            Listo, vence el {formatFecha(pago.data.endDate)}
-          </p>
-        ) : (
-          <Select
-            label="Método"
-            value={method}
-            disabled={ocupado}
-            onChange={(e) => setMethod(e.target.value as 'efectivo' | 'transferencia')}
-          >
-            <option value="efectivo">Efectivo</option>
-            <option value="transferencia">Transferencia</option>
-          </Select>
-        )}
-        {pago.isError && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
-            {pago.error instanceof ApiError ? pago.error.message : 'No se pudo registrar el pago.'}
-          </p>
-        )}
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCerrar} disabled={pago.isPending}>
-            {hecho ? 'Cerrar' : 'Cancelar'}
-          </Button>
-          {!hecho && (
-            <Button disabled={ocupado} onClick={() => pago.mutate({ studentId: alumna.id, method })}>
-              {pago.isPending ? 'Registrando…' : 'Confirmar'}
-            </Button>
-          )}
-        </div>
-      </Card>
-    </div>
   )
 }
 
@@ -143,7 +90,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      {elegida && <RegistrarPago key={elegida.id} alumna={elegida} onCerrar={() => setElegida(null)} />}
+      {elegida && <RegistrarPagoDialog key={elegida.id} alumna={elegida} onCerrar={() => setElegida(null)} />}
     </div>
   )
 }

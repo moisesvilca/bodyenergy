@@ -33,8 +33,9 @@ describe('Config: apariencia', () => {
 
   it('sin nada guardado está seleccionado "Según el celular"', () => {
     renderConfig()
-    expect(screen.getByRole('radio', { name: 'Según el celular' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: 'Oscuro' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('radio', { name: 'Según el celular' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Oscuro' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Claro' })).not.toBeChecked()
   })
 
   it('al elegir Oscuro se aplica y se guarda', async () => {
@@ -43,6 +44,13 @@ describe('Config: apariencia', () => {
 
     expect(document.documentElement).toHaveClass('dark')
     expect(localStorage.getItem('be_tema')).toBe('oscuro')
-    expect(screen.getByRole('radio', { name: 'Oscuro' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'Oscuro' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Según el celular' })).not.toBeChecked()
+  })
+
+  it('el grupo se llama "Tema" y la opción elegida muestra un ✓', () => {
+    renderConfig()
+    expect(screen.getByRole('group', { name: 'Tema' })).toBeInTheDocument()
+    expect(screen.getByText('✓')).toBeInTheDocument()
   })
 })

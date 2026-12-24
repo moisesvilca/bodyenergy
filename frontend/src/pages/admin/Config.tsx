@@ -27,22 +27,28 @@ export default function Config() {
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-display text-2xl">Apariencia</h2>
-        <div role="radiogroup" aria-label="Tema" className="grid gap-2 sm:grid-cols-3">
+        <fieldset aria-label="Tema" className="grid gap-2 sm:grid-cols-3">
+          <legend className="sr-only">Tema</legend>
           {OPCIONES_TEMA.map((o) => (
-            <button
+            <label
               key={o.valor}
-              type="button"
-              role="radio"
-              aria-checked={tema === o.valor}
-              onClick={() => cambiarTema(o.valor)}
-              className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold ${
-                tema === o.valor ? 'border-brand' : 'border-borde'
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-lg border-2 px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand ${
+                tema === o.valor ? 'border-brand bg-brand/10' : 'border-borde'
               }`}
             >
+              <input
+                type="radio"
+                name="tema"
+                value={o.valor}
+                checked={tema === o.valor}
+                onChange={() => cambiarTema(o.valor)}
+                className="sr-only"
+              />
+              {tema === o.valor && <span aria-hidden="true">✓</span>}
               {o.etiqueta}
-            </button>
+            </label>
           ))}
-        </div>
+        </fieldset>
       </Card>
 
       <Card className="flex flex-col gap-3">

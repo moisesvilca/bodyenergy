@@ -29,7 +29,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-fondo text-texto">
+    <div className="min-h-screen bg-crema/30 text-texto dark:bg-fondo">
       <BrandHeader compact />
       <div className="md:flex">
         {/* Escritorio: navegación lateral */}

@@ -24,7 +24,7 @@ export default function Login() {
   })
 
   return (
-    <div className="min-h-screen bg-fondo">
+    <div className="min-h-screen bg-crema/30 dark:bg-fondo">
       <BrandHeader />
       <main className="mx-auto max-w-sm p-4">
         <Card>

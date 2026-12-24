@@ -92,6 +92,25 @@ describe('iniciarTema', () => {
     expect(oyentes).toHaveLength(0)
   })
 
+  it('si matchMedia solo tiene addListener (Safari viejo) igual sigue los cambios', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      get matches() {
+        return oscuroDelSistema
+      },
+      media: query,
+      addListener: (f: () => void) => oyentes.push(f),
+      removeListener: (f: () => void) => {
+        oyentes = oyentes.filter((o) => o !== f)
+      },
+    }))
+    const parar = iniciarTema()
+    expect(esOscuro()).toBe(false)
+    simularSistema(true)
+    expect(esOscuro()).toBe(true)
+    parar()
+    expect(oyentes).toHaveLength(0)
+  })
+
   it('con tema claro ignora al sistema', () => {
     localStorage.setItem('be_tema', 'claro')
     iniciarTema()

@@ -13,11 +13,18 @@
   --color-borde: #e7e5e4;
   --color-texto: #1a1a1a;
   --color-texto-suave: #57534e;
+  --color-hover: #e7e5e4;
   --font-display: 'Bebas Neue', sans-serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+}
+
 .dark {
+  color-scheme: dark;
+  --color-hover: #2e2e2e;
   --color-fondo: #121212;
   --color-superficie: #1e1e1e;
   --color-campo: #262626;
@@ -30,6 +37,8 @@
 @media print {
   :root,
   .dark {
+    color-scheme: light;
+    --color-hover: #e7e5e4;
     --color-fondo: #fafaf9;
     --color-superficie: #ffffff;
     --color-campo: #ffffff;

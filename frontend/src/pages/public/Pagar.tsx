@@ -47,7 +47,7 @@ export default function Pagar() {
   }
 
   return (
-    <div className="min-h-screen bg-fondo">
+    <div className="min-h-screen bg-crema/40 dark:bg-fondo">
       <BrandHeader backgroundImage="/brand/equipo.jpg" />
       <main className="mx-auto flex max-w-md flex-col gap-5 px-5 py-8">
         <h2 className="font-display text-4xl leading-none">Pagá tu membresía</h2>

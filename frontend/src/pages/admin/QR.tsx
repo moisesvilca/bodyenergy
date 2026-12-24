@@ -10,7 +10,7 @@ export default function QR() {
         @page { size: A4; margin: 15mm; }
         @media print {
           nav, header, .no-imprimir, [data-demo-banner] { display: none !important; }
-          body, .bg-fondo { background: #fff !important; }
+          body, .bg-fondo, .bg-crema\\/30 { background: #fff !important; }
           main { padding: 0 !important; }
           .cartel {
             box-shadow: none !important;

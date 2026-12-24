@@ -43,8 +43,13 @@ export function iniciarTema(): () => void {
   aplicarTema()
   if (typeof window.matchMedia !== 'function') return () => {}
   const mq = window.matchMedia(CONSULTA_OSCURO)
-  mq.addEventListener('change', aplicarTema)
-  return () => mq.removeEventListener('change', aplicarTema)
+  if (typeof mq.addEventListener === 'function') {
+    mq.addEventListener('change', aplicarTema)
+    return () => mq.removeEventListener('change', aplicarTema)
+  }
+  // Safari anterior a iOS 14 solo tiene la API vieja.
+  mq.addListener(aplicarTema)
+  return () => mq.removeListener(aplicarTema)
 }
 
 export function useTema(): [Tema, (t: Tema) => void] {

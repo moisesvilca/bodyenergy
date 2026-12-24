@@ -65,7 +65,7 @@ export default function Alumnas() {
             className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               estado === f.valor
                 ? 'border-brand bg-brand text-white'
-                : 'border-borde bg-superficie text-texto hover:bg-fondo'
+                : 'border-borde bg-superficie text-texto hover:bg-hover'
             }`}
           >
             {f.texto}
@@ -79,7 +79,7 @@ export default function Alumnas() {
             setInactivas((x) => !x)
           }}
           className={`min-h-11 rounded-full border border-dashed px-4 py-2 text-sm font-medium transition-colors ${
-            inactivas ? 'border-texto bg-texto text-superficie' : 'border-borde bg-superficie text-texto hover:bg-fondo'
+            inactivas ? 'border-texto bg-texto text-superficie' : 'border-texto-suave bg-superficie text-texto hover:bg-hover'
           }`}
         >
           Mostrar inactivas

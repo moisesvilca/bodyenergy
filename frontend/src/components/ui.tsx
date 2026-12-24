@@ -14,7 +14,7 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
   const estilos =
     variant === 'primary'
       ? 'bg-brand text-white hover:bg-brand-dark'
-      : 'bg-transparent text-texto hover:bg-fondo'
+      : 'bg-transparent text-texto hover:bg-hover'
   return <button className={`${base} ${estilos} ${className}`} {...props} />
 }
 

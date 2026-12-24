@@ -11,3 +11,4 @@ backend/.data/
 .idea
 .claude/settings.local.json
 .superpowers/
+!.env.demo

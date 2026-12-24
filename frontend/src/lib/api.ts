@@ -28,14 +28,21 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken()
   let res: Response
   try {
-    res = await fetch(`/api${path}`, {
+    const opciones: RequestInit = {
       ...init,
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },
-    })
+    }
+    if (import.meta.env.VITE_DEMO === '1') {
+      // Import dinámico: la demo queda fuera del build normal.
+      const { demoFetch } = await import('../demo/handlers')
+      res = await demoFetch(path, opciones)
+    } else {
+      res = await fetch(`/api${path}`, opciones)
+    }
   } catch {
     throw new ApiError(0, 'Error de conexión')
   }

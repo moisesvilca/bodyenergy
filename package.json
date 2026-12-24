@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "npm run dev -w frontend",
+    "demo": "npm run demo -w frontend",
     "build": "npm run typecheck -w shared && npm run build -w frontend",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present"

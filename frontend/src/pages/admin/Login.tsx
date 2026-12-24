@@ -1,7 +1,10 @@
+import type { LoginRequest, LoginResponse } from '@bodyenergy/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, setToken } from '../../lib/api'
+import BrandHeader from '../../components/BrandHeader'
+import { Button, Card, Input } from '../../components/ui'
+import { api, ApiError, setToken } from '../../lib/api'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -10,9 +13,9 @@ export default function Login() {
 
   const login = useMutation({
     mutationFn: () =>
-      api<{ token: string }>('/auth/login', {
+      api<LoginResponse>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password } satisfies LoginRequest),
       }),
     onSuccess: ({ token }) => {
       setToken(token)
@@ -21,36 +24,43 @@ export default function Login() {
   })
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-bold">Panel BodyEnergy</h1>
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          login.mutate()
-        }}
-      >
-        <input
-          className="rounded border p-2"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="rounded border p-2"
-          type="password"
-          placeholder="Contraseña"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button className="rounded bg-black py-2 text-white" disabled={login.isPending}>
-          Entrar
-        </button>
-        {login.isError && <p className="text-red-600">Credenciales inválidas.</p>}
-      </form>
-    </main>
+    <div className="min-h-screen bg-crema/30">
+      <BrandHeader tagline="Panel del gimnasio" />
+      <main className="mx-auto max-w-sm p-4">
+        <Card>
+          <h2 className="mb-4 font-display text-3xl">Panel del gimnasio</h2>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              login.mutate()
+            }}
+          >
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <Input
+              label="Contraseña"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <Button disabled={login.isPending || login.isSuccess}>Entrar</Button>
+            {login.isError && (
+              <p role="alert" className="text-sm text-red-600">
+                {login.error instanceof ApiError ? login.error.message : 'No se pudo iniciar sesión.'}
+              </p>
+            )}
+          </form>
+        </Card>
+      </main>
+    </div>
   )
 }

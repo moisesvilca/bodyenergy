@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminGuard from './components/AdminGuard'
 import AdminLayout from './pages/admin/AdminLayout'
 import Alumnas from './pages/admin/Alumnas'
+import Config from './pages/admin/Config'
 import Dashboard from './pages/admin/Dashboard'
 import Login from './pages/admin/Login'
 import Pagos from './pages/admin/Pagos'
@@ -44,6 +45,7 @@ function Rutas() {
           <Route path="planes" element={<Planes />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="qr" element={<QR />} />
+          <Route path="config" element={<Config />} />
         </Route>
       </Route>
     </Routes>

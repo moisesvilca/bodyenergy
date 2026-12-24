@@ -30,9 +30,9 @@ function PlanForm({ plan, onCerrar }: { plan?: Plan; onCerrar: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={plan ? 'Editar plan' : 'Nuevo plan'}
-      className="fixed inset-0 z-40 flex items-end justify-center overflow-y-auto bg-black/50 p-4 md:items-center"
+      className="fixed inset-0 z-40 flex justify-center overflow-y-auto bg-black/50 p-4"
     >
-      <Card className="w-full max-w-md">
+      <Card className="mt-auto w-full max-w-md md:my-auto">
         <h2 className="mb-3 font-display text-2xl">{plan ? 'Editar plan' : 'Nuevo plan'}</h2>
         <form onSubmit={enviar} className="flex flex-col gap-3">
           <Input label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -122,7 +122,7 @@ export default function Planes() {
                 </div>
                 <Button
                   variant="ghost"
-                  className="px-3 py-1 text-sm"
+                  className="min-h-11 px-3 text-sm"
                   aria-label={`Editar ${p.name}`}
                   onClick={() => setForm(p)}
                 >

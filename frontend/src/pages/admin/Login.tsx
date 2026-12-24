@@ -25,7 +25,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-crema/30">
-      <BrandHeader tagline="Panel del gimnasio" />
+      <BrandHeader />
       <main className="mx-auto max-w-sm p-4">
         <Card>
           <h2 className="mb-4 font-display text-3xl">Panel del gimnasio</h2>

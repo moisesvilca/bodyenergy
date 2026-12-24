@@ -1,7 +1,7 @@
 import type { Alumna, Estado } from '@bodyenergy/shared'
 import { useEffect, useState } from 'react'
 import EstadoBadge from '../../components/EstadoBadge'
-import { Button, Card, Input } from '../../components/ui'
+import { Button, Input } from '../../components/ui'
 import { formatFecha } from '../../lib/format'
 import { useAlumnas } from '../../lib/queries'
 import AlumnaFormModal from './AlumnaFormModal'
@@ -57,8 +57,12 @@ export default function Alumnas() {
             key={f.texto}
             type="button"
             aria-pressed={estado === f.valor}
-            onClick={() => setEstado(f.valor)}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+            onClick={() => {
+              setEstado(f.valor)
+              // El backend ignora "inactivas" si hay un estado elegido.
+              if (f.valor) setInactivas(false)
+            }}
+            className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               estado === f.valor
                 ? 'border-brand bg-brand text-white'
                 : 'border-stone-300 bg-white text-tinta hover:bg-stone-100'
@@ -70,8 +74,11 @@ export default function Alumnas() {
         <button
           type="button"
           aria-pressed={inactivas}
-          onClick={() => setInactivas((x) => !x)}
-          className={`rounded-full border border-dashed px-3 py-1 text-sm font-medium transition-colors ${
+          onClick={() => {
+            if (!inactivas) setEstado(undefined)
+            setInactivas((x) => !x)
+          }}
+          className={`min-h-11 rounded-full border border-dashed px-4 py-2 text-sm font-medium transition-colors ${
             inactivas ? 'border-tinta bg-tinta text-white' : 'border-stone-400 bg-white text-tinta hover:bg-stone-100'
           }`}
         >
@@ -90,19 +97,21 @@ export default function Alumnas() {
           <ul className="flex flex-col gap-2 md:hidden">
             {data.map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => setForm(a)} className="w-full text-left">
-                  <Card className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="font-semibold">
-                        {a.firstName} {a.lastName}
-                      </p>
-                      <p className="text-sm text-stone-600">
-                        DNI {a.dni} · {a.planName}
-                      </p>
-                      <p className="text-sm text-stone-600">{vence(a)}</p>
-                    </div>
-                    <EstadoBadge estado={a.estado} inactiva={!a.isActive} />
-                  </Card>
+                <button
+                  type="button"
+                  onClick={() => setForm(a)}
+                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white p-4 text-left shadow-sm"
+                >
+                  <div>
+                    <p className="font-semibold">
+                      {a.firstName} {a.lastName}
+                    </p>
+                    <p className="text-sm text-stone-600">
+                      DNI {a.dni} · {a.planName}
+                    </p>
+                    <p className="text-sm text-stone-600">{vence(a)}</p>
+                  </div>
+                  <EstadoBadge estado={a.estado} inactiva={!a.isActive} />
                 </button>
               </li>
             ))}
@@ -134,7 +143,7 @@ export default function Alumnas() {
                   <td className="text-right">
                     <Button
                       variant="ghost"
-                      className="px-3 py-1 text-sm"
+                      className="min-h-11 px-3 text-sm"
                       aria-label={`Editar ${a.firstName} ${a.lastName}`}
                       onClick={() => setForm(a)}
                     >

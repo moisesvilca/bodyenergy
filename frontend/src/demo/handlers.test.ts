@@ -133,6 +133,23 @@ describe('demoFetch', () => {
     expect(tras.status).toBe(404)
   })
 
+  it('con un estado elegido se ignoran las inactivas y el pago manual a una inactiva da 404', async () => {
+    const lista = await call('/admin/alumnas', admin)
+    const maria = lista.body.find((a: { dni: string }) => a.dni === '30123456')
+    await call(`/admin/alumnas/${maria.id}`, {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer demo' },
+      body: JSON.stringify({ ...maria, email: '', phone: '', isActive: false, endDate: null }),
+    })
+    const conInactivas = await call('/admin/alumnas?incluirInactivas=1', admin)
+    expect(conInactivas.body.some((a: { id: number }) => a.id === maria.id)).toBe(true)
+    const conEstado = await call('/admin/alumnas?incluirInactivas=1&estado=por_vencer', admin)
+    expect(conEstado.body.some((a: { id: number }) => a.id === maria.id)).toBe(false)
+
+    const manual = await call('/admin/pagos/manual', adminPost({ studentId: maria.id, method: 'efectivo' }))
+    expect(manual).toEqual({ status: 404, body: { error: 'No encontramos esa alumna' } })
+  })
+
   it('crea planes y valida el plan de una alumna', async () => {
     const plan = await call('/admin/planes', adminPost({ name: 'Semestral', price: 120000, durationDays: 180 }))
     expect(plan.status).toBe(201)

@@ -1,21 +1,15 @@
 import type { PagoEstado, PagoMetodo } from '@bodyenergy/shared'
 import { useState } from 'react'
+import PagoEstadoBadge from '../../components/PagoEstadoBadge'
 import { Input, Select } from '../../components/ui'
 import { formatARS, formatFechaISO, mesActual } from '../../lib/format'
+import { PAGO_ESTADOS } from '../../lib/pagoEstados'
 import { usePagos } from '../../lib/queries'
 
 const METODOS: Record<PagoMetodo, string> = {
   mercadopago: 'Mercado Pago',
   efectivo: 'Efectivo',
   transferencia: 'Transferencia',
-}
-
-const ESTADOS: Record<PagoEstado, { texto: string; clase: string }> = {
-  aprobado: { texto: 'Aprobado', clase: 'bg-green-100 text-green-800' },
-  pendiente: { texto: 'Pendiente', clase: 'bg-amber-100 text-amber-800' },
-  rechazado: { texto: 'Rechazado', clase: 'bg-stone-200 text-stone-700' },
-  cancelado: { texto: 'Cancelado', clase: 'bg-stone-200 text-stone-700' },
-  devuelto: { texto: 'Devuelto', clase: 'bg-stone-200 text-stone-700' },
 }
 
 const MESES = [
@@ -27,11 +21,6 @@ const MESES = [
 const nombreMes = (mes: string) => {
   const [anio, m] = mes.split('-')
   return `${MESES[Number(m) - 1] ?? mes} ${anio}`
-}
-
-function Estado({ estado }: { estado: PagoEstado }) {
-  const { texto, clase } = ESTADOS[estado]
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${clase}`}>{texto}</span>
 }
 
 export default function Pagos() {
@@ -47,9 +36,9 @@ export default function Pagos() {
         <Input label="Mes" type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
         <Select label="Estado" value={estado} onChange={(e) => setEstado(e.target.value as PagoEstado | '')}>
           <option value="">Todos</option>
-          {(Object.keys(ESTADOS) as PagoEstado[]).map((e) => (
+          {(Object.keys(PAGO_ESTADOS) as PagoEstado[]).map((e) => (
             <option key={e} value={e}>
-              {ESTADOS[e].texto}
+              {PAGO_ESTADOS[e].texto}
             </option>
           ))}
         </Select>
@@ -74,7 +63,7 @@ export default function Pagos() {
                   <li key={p.id} className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-semibold">{p.alumnaNombre}</p>
-                      <Estado estado={p.status} />
+                      <PagoEstadoBadge estado={p.status} />
                     </div>
                     <p className="text-sm text-stone-600">
                       {formatFechaISO(p.approvedAt ?? p.createdAt)} · {p.planName}
@@ -106,7 +95,7 @@ export default function Pagos() {
                       <td>{formatARS(p.amount)}</td>
                       <td>{METODOS[p.method]}</td>
                       <td>
-                        <Estado estado={p.status} />
+                        <PagoEstadoBadge estado={p.status} />
                       </td>
                     </tr>
                   ))}

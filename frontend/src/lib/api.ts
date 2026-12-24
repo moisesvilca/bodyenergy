@@ -31,7 +31,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const opciones: RequestInit = {
       ...init,
       headers: {
-        'Content-Type': 'application/json',
+        // Sin body no hay Content-Type: Fastify rechaza un POST vacío con ese header.
+        ...(init.body !== undefined && init.body !== null ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },

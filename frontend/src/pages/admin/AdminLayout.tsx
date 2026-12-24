@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import BrandHeader from '../../components/BrandHeader'
 import { setToken } from '../../lib/api'
 
@@ -19,6 +19,8 @@ const claseLink = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-bra
 
 export default function AdminLayout() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const masActivo = secundarios.some(([to]) => pathname.startsWith(to))
   const [masAbierto, setMasAbierto] = useState(false)
 
   const salir = () => {
@@ -42,7 +44,7 @@ export default function AdminLayout() {
           </button>
         </nav>
 
-        <main className="min-w-0 flex-1 p-4 pb-24 md:p-6">
+        <main className={`min-w-0 flex-1 p-4 md:p-6 ${import.meta.env.VITE_DEMO === '1' ? 'pb-32' : 'pb-24'}`}>
           <Outlet />
         </main>
       </div>
@@ -64,7 +66,7 @@ export default function AdminLayout() {
           </NavLink>
         ))}
         <button
-          className="flex-1 py-3 text-center text-sm"
+          className={`flex-1 py-3 text-center text-sm ${masActivo ? 'font-bold text-brand' : ''}`}
           aria-expanded={masAbierto}
           onClick={() => setMasAbierto((v) => !v)}
         >

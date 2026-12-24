@@ -23,9 +23,9 @@ export default function RegistrarPagoDialog({ alumna, onCerrar, onPagado }: Prop
       role="dialog"
       aria-modal="true"
       aria-label="Registrar pago"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 md:items-center"
+      className="fixed inset-0 z-[60] flex justify-center overflow-y-auto bg-black/50 p-4"
     >
-      <Card className="w-full max-w-sm">
+      <Card className="mt-auto w-full max-w-sm md:my-auto">
         <h2 className="mb-1 font-display text-2xl">Registrar pago</h2>
         <p className="mb-3 text-sm text-stone-600">
           {alumna.firstName} {alumna.lastName} · {alumna.planName}

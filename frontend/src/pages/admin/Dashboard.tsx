@@ -1,5 +1,6 @@
 import type { Alumna, Pago } from '@bodyenergy/shared'
 import { useState } from 'react'
+import PagoEstadoBadge from '../../components/PagoEstadoBadge'
 import RegistrarPagoDialog from '../../components/RegistrarPagoDialog'
 import EstadoBadge from '../../components/EstadoBadge'
 import { Button, Card } from '../../components/ui'
@@ -56,7 +57,7 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-center gap-3">
                     <EstadoBadge estado={a.estado} />
-                    <Button className="px-3 py-1.5 text-sm" onClick={() => setElegida(a)}>
+                    <Button className="min-h-11 px-3 text-sm" onClick={() => setElegida(a)}>
                       Registrar pago
                     </Button>
                   </div>
@@ -82,7 +83,10 @@ export default function Dashboard() {
                       {p.planName} · {METODOS[p.method]}
                     </p>
                   </div>
-                  <p className="font-semibold">{formatARS(p.amount)}</p>
+                  <div className="flex flex-col items-end gap-1">
+                    <p className="font-semibold">{formatARS(p.amount)}</p>
+                    <PagoEstadoBadge estado={p.status} />
+                  </div>
                 </Card>
               </li>
             ))}

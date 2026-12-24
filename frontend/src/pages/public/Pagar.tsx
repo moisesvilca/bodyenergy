@@ -86,7 +86,7 @@ export default function Pagar() {
             <p className="text-stone-600">
               {m.endDate ? `Vence el ${formatFecha(m.endDate)}` : 'Todavía no tenés una membresía activa'}
             </p>
-            <Button className="mt-2 w-full py-4 text-lg" disabled={pay.isPending} onClick={() => pay.mutate(documento)}>
+            <Button className="mt-2 w-full py-4 text-lg" disabled={pay.isPending || pay.isSuccess} onClick={() => pay.mutate(documento)}>
               {pay.isPending ? 'Conectando…' : 'Pagar con Mercado Pago'}
             </Button>
             {pay.isError && (

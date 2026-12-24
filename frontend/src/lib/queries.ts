@@ -10,7 +10,7 @@ import type {
   PlanInput,
   ResumenResponse,
 } from '@bodyenergy/shared'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 
 export interface FiltrosAlumnas {
@@ -34,6 +34,7 @@ export function useAlumnas(filtros: FiltrosAlumnas = {}) {
   return useQuery({
     queryKey: ['alumnas', filtros],
     queryFn: () => api<Alumna[]>(`/admin/alumnas${qs ? `?${qs}` : ''}`),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -74,6 +75,7 @@ export function useGuardarPlan() {
 export const usePagos = (mes: string, estado?: PagoEstado) =>
   useQuery({
     queryKey: ['pagos', mes, estado ?? null],
+    placeholderData: keepPreviousData,
     queryFn: () =>
       api<PagosResponse>(`/admin/pagos?mes=${encodeURIComponent(mes)}${estado ? `&estado=${estado}` : ''}`),
   })

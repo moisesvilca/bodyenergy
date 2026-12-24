@@ -208,7 +208,8 @@ function route(db: DemoDb, path: string, init: RequestInit): { status: number; b
       const q = (params.get('q') ?? '').trim().toLowerCase()
       const incluirInactivas = params.get('incluirInactivas') === '1'
       const lista = db.students
-        .filter((s) => incluirInactivas || s.isActive)
+        // Igual que el backend: con `estado` se ignora incluirInactivas.
+        .filter((s) => (incluirInactivas && !estado) || s.isActive)
         .map((s) => aAlumna(db, s, today))
         .filter((a) => !estado || a.estado === estado)
         .filter(
@@ -299,7 +300,7 @@ function route(db: DemoDb, path: string, init: RequestInit): { status: number; b
     if (ruta === '/admin/pagos/manual' && method === 'POST') {
       const { studentId, method: metodo } = pagoManualRequestSchema.parse(leerBody(init))
       const s = db.students.find((x) => x.id === studentId)
-      if (!s) throw new DemoError(404, 'No encontrado')
+      if (!s || !s.isActive) throw new DemoError(404, 'No encontramos esa alumna')
       return { status: 200, body: { endDate: renovar(db, s, metodo, today) }, dirty: true }
     }
 

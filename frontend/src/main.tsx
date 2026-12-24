@@ -6,8 +6,14 @@ import '@fontsource/bebas-neue'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from './App.tsx'
+import { ApiError } from './lib/api'
 
-const queryClient = new QueryClient()
+// No se reintentan los errores 4xx: el resultado no va a cambiar.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 },
+  },
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

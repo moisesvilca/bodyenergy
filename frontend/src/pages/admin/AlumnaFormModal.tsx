@@ -47,8 +47,12 @@ export default function AlumnaFormModal({ alumna, onCerrar }: Props) {
     e.preventDefault()
     setErrorDni(null)
     setErrorForm(null)
+    const input = toAlumnaInput({ ...v, planId })
+    // En edición, un vencimiento sin cambios no se manda (null lo deja como está):
+    // así no se pisa un pago de Mercado Pago que entró con el formulario abierto.
+    if (alumna && v.endDate === fromAlumna(alumna).endDate) input.endDate = null
     guardar.mutate(
-      { ...toAlumnaInput({ ...v, planId }), id: alumna?.id },
+      { ...input, id: alumna?.id },
       {
         onSuccess: onCerrar,
         onError: (err) => {
@@ -64,9 +68,9 @@ export default function AlumnaFormModal({ alumna, onCerrar }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label={alumna ? 'Editar alumna' : 'Nueva alumna'}
-      className="fixed inset-0 z-40 flex items-end justify-center overflow-y-auto bg-black/50 p-4 md:items-center"
+      className="fixed inset-0 z-40 flex justify-center overflow-y-auto bg-black/50 p-4"
     >
-      <Card className="w-full max-w-lg">
+      <Card className="mt-auto w-full max-w-lg md:my-auto">
         <h2 className="mb-3 font-display text-2xl">{alumna ? 'Editar alumna' : 'Nueva alumna'}</h2>
         <form onSubmit={enviar} className="flex flex-col gap-3">
           <div className="grid gap-3 md:grid-cols-2">
@@ -120,9 +124,11 @@ export default function AlumnaFormModal({ alumna, onCerrar }: Props) {
                 />
                 Activa
               </label>
-              <Button type="button" variant="ghost" onClick={() => setPagando(true)}>
-                Registrar pago
-              </Button>
+              {alumna.isActive && (
+                <Button type="button" variant="ghost" onClick={() => setPagando(true)}>
+                  Registrar pago
+                </Button>
+              )}
             </div>
           )}
 

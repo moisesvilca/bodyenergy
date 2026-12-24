@@ -2,13 +2,22 @@
   "name": "bodyenergy",
   "private": true,
   "type": "module",
-  "workspaces": ["shared", "frontend"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "shared",
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "npm run dev -w frontend",
+    "dev": "concurrently -n api,web -c red,yellow \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "demo": "npm run demo -w frontend",
-    "build": "npm run typecheck -w shared && npm run build -w frontend",
+    "build": "npm run typecheck -w shared && npm run build -w frontend && npm run build -w backend",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

@@ -1,0 +1,34 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AdminGuard from './components/AdminGuard'
+import AdminLayout from './pages/admin/AdminLayout'
+import Alumnas from './pages/admin/Alumnas'
+import Dashboard from './pages/admin/Dashboard'
+import Login from './pages/admin/Login'
+import Pagos from './pages/admin/Pagos'
+import Planes from './pages/admin/Planes'
+import QR from './pages/admin/QR'
+import Pagar from './pages/public/Pagar'
+import Resultado from './pages/public/Resultado'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/pagar" replace />} />
+      <Route path="/pagar" element={<Pagar />} />
+      <Route path="/pago/exito" element={<Resultado estado="exito" />} />
+      <Route path="/pago/pendiente" element={<Resultado estado="pendiente" />} />
+      <Route path="/pago/error" element={<Resultado estado="error" />} />
+
+      <Route path="/admin/login" element={<Login />} />
+      <Route element={<AdminGuard />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="alumnas" element={<Alumnas />} />
+          <Route path="planes" element={<Planes />} />
+          <Route path="pagos" element={<Pagos />} />
+          <Route path="qr" element={<QR />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}

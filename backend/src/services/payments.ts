@@ -160,6 +160,40 @@ export async function applyApprovedPayment(
 }
 
 /**
+ * Pago en efectivo o transferencia cargado por el dueño: se inserta ya aprobado con el
+ * plan ACTUAL de la alumna y se renueva con la misma función que el webhook. No avisa por Telegram.
+ */
+export async function registerManualPayment(
+  db: Db,
+  clock: { now(): Date; today(): string },
+  studentId: number,
+  method: 'efectivo' | 'transferencia',
+): Promise<{ endDate: string }> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ student: students, plan: plans })
+      .from(students)
+      .innerJoin(plans, eq(students.planId, plans.id))
+      .where(and(eq(students.id, studentId), eq(students.isActive, true)));
+    if (!row) throw new HttpError(404, 'No encontramos esa alumna');
+    const now = clock.now();
+    const [payment] = await tx
+      .insert(payments)
+      .values({
+        studentId,
+        planId: row.student.planId,
+        amount: row.plan.price,
+        method,
+        status: 'pendiente',
+        createdAt: now,
+      })
+      .returning();
+    const applied = await applyApprovedPayment(tx, payment!, { now, today: clock.today() });
+    return { endDate: applied.endDate };
+  });
+}
+
+/**
  * Procesa un pago de Mercado Pago de forma idempotente (el webhook puede repetirse,
  * llegar fuera de orden o en paralelo). Nunca confía en el payload: consulta el pago a MP.
  * El Telegram sale después del commit y sus fallos no se propagan.

@@ -61,7 +61,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       api.get('/health', async () => ({ ok: true }));
       await api.register(authRoutes, { db: deps.db });
-      await api.register(adminRoutes, { db: deps.db, clock: deps.clock });
+      await api.register(adminRoutes, {
+        db: deps.db,
+        clock: deps.clock,
+        owner: deps.owner,
+        timezone: config.timezone,
+      });
       await api.register(publicRoutes, { db: deps.db, clock: deps.clock, mp: deps.mp, log: app.log });
       await api.register(webhookRoutes, {
         db: deps.db,

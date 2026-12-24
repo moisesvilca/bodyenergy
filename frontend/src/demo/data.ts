@@ -49,6 +49,16 @@ const partesFecha = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
+/** uuid v4. `crypto.randomUUID` solo existe en contextos seguros (la demo puede abrirse por http en la LAN). */
+export function newId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
 /** Hoy como `YYYY-MM-DD` en la zona del gimnasio. */
 export function todayLocal(now: Date = new Date()): string {
   return partesFecha.format(now)
@@ -80,7 +90,7 @@ export function createSeed(today: string): DemoDb {
 
   // [nombre, apellido, dni, plan, vencimiento relativo a hoy (null = sin membresía)]
   const filas: [string, string, string, number, number | null][] = [
-    ['María', 'José Gómez', '30123456', 1, 2],
+    ['María José', 'Gómez', '30123456', 1, 2],
     ['Lucía', 'Fernández', '35222111', 1, 15],
     ['Camila', 'Rodríguez', '38444555', 2, 40],
     ['Sofía', 'Martínez', '36777888', 1, 20],
@@ -122,7 +132,7 @@ export function createSeed(today: string): DemoDb {
     const createdAt = isoDelDia(dia(d), hora)
     const planId = students[studentId - 1].planId
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       studentId,
       planId,
       amount: precio(planId),

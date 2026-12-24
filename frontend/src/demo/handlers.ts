@@ -13,6 +13,7 @@ import {
   addDays,
   createSeed,
   estadoDe,
+  newId,
   todayLocal,
   type DemoDb,
   type DemoPayment,
@@ -106,7 +107,7 @@ function renovar(db: DemoDb, s: DemoStudent, method: DemoPayment['method'], toda
   s.endDate = addDays(base, plan.durationDays)
   const ahora = new Date().toISOString()
   db.payments.push({
-    id: crypto.randomUUID(),
+    id: newId(),
     studentId: s.id,
     planId: plan.id,
     amount: plan.price,
@@ -158,7 +159,7 @@ function route(db: DemoDb, path: string, init: RequestInit): { status: number; b
     return {
       status: 200,
       body: {
-        firstName: s.firstName,
+        firstName: s.firstName.trim().split(' ')[0],
         planName: plan?.name ?? '',
         price: plan?.price ?? 0,
         endDate: s.endDate,
@@ -170,7 +171,7 @@ function route(db: DemoDb, path: string, init: RequestInit): { status: number; b
   if (method === 'POST' && ruta === '/pagos/iniciar') {
     const { documento } = iniciarPagoRequestSchema.parse(leerBody(init))
     renovar(db, buscarPorDni(db, documento), 'mercadopago', today)
-    return { status: 200, body: { checkoutUrl: '/pago/exito' }, dirty: true }
+    return { status: 200, body: { checkoutUrl: `${window.location.origin}/pago/exito` }, dirty: true }
   }
 
   if (ruta.startsWith('/admin/')) {

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { iniciarPagoResponseSchema } from '@bodyenergy/shared'
+import { newId } from './data'
 import { demoFetch, resetDemo } from './handlers'
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
@@ -46,7 +48,7 @@ describe('demoFetch', () => {
 
   it('iniciar pago aprueba en el acto y renueva desde el vencimiento', async () => {
     const { body } = await call('/pagos/iniciar', json({ documento: '30123456' }))
-    expect(body.checkoutUrl).toBe('/pago/exito')
+    expect(iniciarPagoResponseSchema.parse(body).checkoutUrl.endsWith('/pago/exito')).toBe(true)
     const despues = await call('/public/membresia', json({ documento: '30123456' }))
     expect(despues.body.endDate).toBe('2027-02-11')
     expect(despues.body.estado).toBe('al_dia')
@@ -92,6 +94,26 @@ describe('demoFetch', () => {
     const lista = await call('/admin/alumnas', admin)
     const apellidos = lista.body.map((a: { lastName: string }) => a.lastName)
     expect(apellidos).toEqual([...apellidos].sort((a: string, b: string) => a.localeCompare(b, 'es')))
+  })
+
+  it('la consulta pública devuelve solo la primera palabra del nombre', async () => {
+    const alta = await call(
+      '/admin/alumnas',
+      adminPost({ firstName: 'Ana Paula', lastName: 'Ruiz', dni: '28111222', email: null, phone: null, planId: 1, endDate: null }),
+    )
+    expect(alta.status).toBe(201)
+    const { body } = await call('/public/membresia', json({ documento: '28111222' }))
+    expect(body.firstName).toBe('Ana')
+  })
+
+  it('newId genera un uuid v4 aun sin crypto.randomUUID', () => {
+    const original = crypto.randomUUID
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true })
+    try {
+      expect(newId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true })
+    }
   })
 
   it('da de baja y registra un pago manual', async () => {

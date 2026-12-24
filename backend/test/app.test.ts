@@ -40,6 +40,27 @@ describe('esqueleto de la app', () => {
     expect(res.body).toContain('spa');
   });
 
+  it('con estáticos, archivos inexistentes y /api dan 404 JSON, no index.html', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'be-static-'));
+    writeFileSync(join(dir, 'index.html'), '<p>spa</p>');
+    const { app } = await ctx({ staticDir: dir });
+    for (const url of ['/assets/x.js', '/favicon.ico', '/assets/x.js?v=1', '/api', '/api?x=1', '/api/nada']) {
+      const res = await app.inject({ method: 'GET', url });
+      expect(res.statusCode, url).toBe(404);
+      expect(res.json(), url).toEqual({ error: 'No encontrado' });
+    }
+    const spa = await app.inject({ method: 'GET', url: '/admin/alumnas?x=1' });
+    expect(spa.statusCode).toBe(200);
+    expect(spa.body).toContain('spa');
+  });
+
+  it('GET /api da 404 JSON', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({ method: 'GET', url: '/api' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({ error: 'No encontrado' });
+  });
+
   it('acepta POST sin cuerpo y sin Content-Type', async () => {
     const { app } = await ctx();
     const res = await app.inject({ method: 'POST', url: '/api/nada' });

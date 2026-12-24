@@ -49,7 +49,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   if (existsSync(staticDir)) {
     await app.register(fastifyStatic, { root: staticDir });
     app.setNotFoundHandler((req, reply) => {
-      if (req.method === 'GET' && !req.url.startsWith('/api/')) {
+      const pathname = req.url.split('?')[0] ?? '';
+      const isApi = pathname === '/api' || pathname.startsWith('/api/');
+      // Archivos (con extensión) o /assets/: si no existen, 404 y no HTML.
+      const isAsset = pathname.startsWith('/assets/') || /\.[a-z0-9]+$/i.test(pathname);
+      if (req.method === 'GET' && !isApi && !isAsset) {
         return reply.sendFile('index.html');
       }
       return reply.status(404).send({ error: 'No encontrado' });

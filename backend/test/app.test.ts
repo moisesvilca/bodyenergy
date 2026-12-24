@@ -1,0 +1,95 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { loadConfig } from '../src/config.js';
+import { createTestContext } from './helpers.js';
+
+const closers: Array<() => Promise<void>> = [];
+afterEach(async () => {
+  while (closers.length) await closers.pop()!();
+});
+
+async function ctx(overrides?: Parameters<typeof createTestContext>[0]) {
+  const c = await createTestContext(overrides);
+  closers.push(c.close);
+  return c;
+}
+
+describe('esqueleto de la app', () => {
+  it('GET /api/health da 200 { ok: true }', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({ method: 'GET', url: '/api/health' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ok: true });
+  });
+
+  it('un /api/* desconocido da 404', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({ method: 'GET', url: '/api/nada' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({ error: 'No encontrado' });
+  });
+
+  it('sirve index.html como fallback de SPA', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'be-static-'));
+    writeFileSync(join(dir, 'index.html'), '<p>spa</p>');
+    const { app } = await ctx({ staticDir: dir });
+    const res = await app.inject({ method: 'GET', url: '/admin/alumnas' });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('spa');
+  });
+
+  it('acepta POST sin cuerpo y sin Content-Type', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({ method: 'POST', url: '/api/nada' });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('acepta POST con Content-Type JSON y cuerpo vacío (no da 400)', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/nada',
+      headers: { 'content-type': 'application/json' },
+      payload: '',
+    });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('un JSON mal formado da 400 con { error }', async () => {
+    const { app } = await ctx();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/nada',
+      headers: { 'content-type': 'application/json' },
+      payload: '{roto',
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: 'Datos inválidos' });
+  });
+});
+
+describe('loadConfig', () => {
+  it('en producción nombra las variables faltantes', () => {
+    expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/MP_ACCESS_TOKEN/);
+  });
+
+  it('usa los defaults de desarrollo', () => {
+    const c = loadConfig({});
+    expect(c.isProduction).toBe(false);
+    expect(c.port).toBe(3000);
+    expect(c.publicUrl).toBe('http://localhost:5173');
+    expect(c.jwtSecret).toBe('dev-secret');
+    expect(c.timezone).toBe('America/Argentina/Cordoba');
+    expect(c.reminderHour).toBe(9);
+    expect(c.pgliteDir).toBe('.data/pglite');
+    expect(c.smtp).toMatchObject({ host: 'smtp.gmail.com', port: 465 });
+    expect(c.admin).toBeUndefined();
+  });
+
+  it('lee admin solo si están email y password', () => {
+    const c = loadConfig({ ADMIN_EMAIL: 'a@b.c', ADMIN_PASSWORD: 'x' });
+    expect(c.admin).toEqual({ email: 'a@b.c', password: 'x' });
+  });
+});

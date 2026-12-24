@@ -8,6 +8,18 @@
     <meta name="theme-color" content="#FF3030" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Body Energy · Gimnasio</title>
+    <script>
+      // Aplica el tema antes del primer render para evitar el destello blanco.
+      try {
+        var t = localStorage.getItem('be_tema')
+        if (t !== 'claro' && t !== 'oscuro') t = 'sistema'
+        var oscuro = t === 'oscuro' || (t === 'sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (oscuro) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121212')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

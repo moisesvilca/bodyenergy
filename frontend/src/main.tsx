@@ -7,6 +7,9 @@ import '@fontsource-variable/inter'
 import './index.css'
 import App from './App.tsx'
 import { ApiError } from './lib/api'
+import { iniciarTema } from './lib/theme'
+
+iniciarTema()
 
 // No se reintentan los errores 4xx: el resultado no va a cambiar.
 const queryClient = new QueryClient({

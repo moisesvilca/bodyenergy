@@ -1,9 +1,17 @@
 import { Button, Card } from '../../components/ui'
 import { ApiError } from '../../lib/api'
 import { useProbarTelegram } from '../../lib/queries'
+import { useTema, type Tema } from '../../lib/theme'
+
+const OPCIONES_TEMA: { valor: Tema; etiqueta: string }[] = [
+  { valor: 'claro', etiqueta: 'Claro' },
+  { valor: 'oscuro', etiqueta: 'Oscuro' },
+  { valor: 'sistema', etiqueta: 'Según el celular' },
+]
 
 export default function Config() {
   const probar = useProbarTelegram()
+  const [tema, cambiarTema] = useTema()
 
   const mensaje = probar.isSuccess
     ? '¡Listo! Revisá Telegram.'
@@ -16,6 +24,26 @@ export default function Config() {
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <h1 className="font-display text-3xl">Configuración</h1>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-display text-2xl">Apariencia</h2>
+        <div role="radiogroup" aria-label="Tema" className="grid gap-2 sm:grid-cols-3">
+          {OPCIONES_TEMA.map((o) => (
+            <button
+              key={o.valor}
+              type="button"
+              role="radio"
+              aria-checked={tema === o.valor}
+              onClick={() => cambiarTema(o.valor)}
+              className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold ${
+                tema === o.valor ? 'border-brand' : 'border-borde'
+              }`}
+            >
+              {o.etiqueta}
+            </button>
+          ))}
+        </div>
+      </Card>
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-display text-2xl">Avisos por Telegram</h2>

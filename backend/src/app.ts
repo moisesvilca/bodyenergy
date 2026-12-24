@@ -10,6 +10,7 @@ import { HttpError, registerErrorHandler } from './errors.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { publicRoutes } from './routes/public.js';
+import { webhookRoutes } from './routes/webhooks.js';
 import type { Clock, EmailSender, MercadoPagoGateway, OwnerNotifier } from './integrations/types.js';
 
 export interface AppDeps {
@@ -61,7 +62,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       api.get('/health', async () => ({ ok: true }));
       await api.register(authRoutes, { db: deps.db });
       await api.register(adminRoutes, { db: deps.db, clock: deps.clock });
-      await api.register(publicRoutes, { db: deps.db, clock: deps.clock, mp: deps.mp });
+      await api.register(publicRoutes, { db: deps.db, clock: deps.clock, mp: deps.mp, log: app.log });
+      await api.register(webhookRoutes, {
+        db: deps.db,
+        config,
+        mp: deps.mp,
+        owner: deps.owner,
+        clock: deps.clock,
+      });
       // Las rutas de cada task se registran acá (routes/*.ts).
       api.all('/*', async (_req, reply) => reply.status(404).send({ error: 'No encontrado' }));
     },

@@ -10,12 +10,12 @@ import { normalizeDni } from '../domain/dni.js';
 import { membershipStatus } from '../domain/membership.js';
 import { HttpError } from '../errors.js';
 import type { Clock, MercadoPagoGateway } from '../integrations/types.js';
-import { startPayment } from '../services/payments.js';
+import { startPayment, type Logger } from '../services/payments.js';
 import { findActiveStudentByDni } from '../services/students.js';
 
 export async function publicRoutes(
   api: FastifyInstance,
-  deps: { db: Db; clock: Clock; mp: MercadoPagoGateway },
+  deps: { db: Db; clock: Clock; mp: MercadoPagoGateway; log?: Logger },
 ): Promise<void> {
   api.post(
     '/public/membresia',

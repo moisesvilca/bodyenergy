@@ -21,6 +21,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     staticDir: '/no-existe/frontend/dist',
     jwtSecret: 'test-secret',
     publicUrl: 'https://gym.test',
+    mp: { webhookSecret: 'test-webhook-secret' },
     ...overrides,
   };
 }

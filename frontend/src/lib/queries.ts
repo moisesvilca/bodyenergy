@@ -3,6 +3,7 @@ import type {
   AlumnaInput,
   Estado,
   PagoManualRequest,
+  PagoEstado,
   PagoManualResponse,
   PagosResponse,
   Plan,
@@ -70,10 +71,11 @@ export function useGuardarPlan() {
 }
 
 /** `mes` con formato `YYYY-MM`. */
-export const usePagos = (mes: string) =>
+export const usePagos = (mes: string, estado?: PagoEstado) =>
   useQuery({
-    queryKey: ['pagos', mes],
-    queryFn: () => api<PagosResponse>(`/admin/pagos?mes=${encodeURIComponent(mes)}`),
+    queryKey: ['pagos', mes, estado ?? null],
+    queryFn: () =>
+      api<PagosResponse>(`/admin/pagos?mes=${encodeURIComponent(mes)}${estado ? `&estado=${estado}` : ''}`),
   })
 
 export function usePagoManual() {

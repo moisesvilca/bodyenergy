@@ -55,17 +55,17 @@ export default function Pagos() {
           </p>
 
           {data.pagos.length === 0 ? (
-            <p className="text-stone-600">No hay pagos en este período.</p>
+            <p className="text-texto-suave">No hay pagos en este período.</p>
           ) : (
             <>
               <ul className="flex flex-col gap-2 md:hidden">
                 {data.pagos.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+                  <li key={p.id} className="rounded-xl border border-borde bg-superficie p-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-semibold">{p.alumnaNombre}</p>
                       <PagoEstadoBadge estado={p.status} />
                     </div>
-                    <p className="text-sm text-stone-600">
+                    <p className="text-sm text-texto-suave">
                       {formatFechaISO(p.approvedAt ?? p.createdAt)} · {p.planName}
                     </p>
                     <p className="text-sm">
@@ -76,7 +76,7 @@ export default function Pagos() {
               </ul>
 
               <table className="hidden w-full text-left md:table">
-                <thead className="text-sm text-stone-600">
+                <thead className="text-sm text-texto-suave">
                   <tr>
                     <th className="py-2">Fecha</th>
                     <th>Alumna</th>
@@ -88,7 +88,7 @@ export default function Pagos() {
                 </thead>
                 <tbody>
                   {data.pagos.map((p) => (
-                    <tr key={p.id} className="border-t border-stone-200">
+                    <tr key={p.id} className="border-t border-borde">
                       <td className="py-2">{formatFechaISO(p.approvedAt ?? p.createdAt)}</td>
                       <td className="font-semibold">{p.alumnaNombre}</td>
                       <td>{p.planName}</td>

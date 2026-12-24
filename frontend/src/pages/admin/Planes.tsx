@@ -66,7 +66,7 @@ function PlanForm({ plan, onCerrar }: { plan?: Plan; onCerrar: () => void }) {
             Activo
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {error}
             </p>
           )}
@@ -101,7 +101,7 @@ export default function Planes() {
       ) : isError ? (
         <p role="alert">No pudimos cargar los planes.</p>
       ) : data.length === 0 ? (
-        <p className="text-stone-600">Todavía no hay planes. Creá el primero.</p>
+        <p className="text-texto-suave">Todavía no hay planes. Creá el primero.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {data.map((p) => (
@@ -111,12 +111,12 @@ export default function Planes() {
                   <p className="font-semibold">
                     {p.name}
                     {!p.isActive && (
-                      <span className="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">
+                      <span className="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-texto-suave dark:bg-stone-800 dark:text-stone-300">
                         Inactivo
                       </span>
                     )}
                   </p>
-                  <p className="text-sm text-stone-600">
+                  <p className="text-sm text-texto-suave">
                     {formatARS(p.price)} · {p.durationDays} días
                   </p>
                 </div>

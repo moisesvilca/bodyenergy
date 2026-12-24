@@ -27,11 +27,11 @@ export default function RegistrarPagoDialog({ alumna, onCerrar, onPagado }: Prop
     >
       <Card className="mt-auto w-full max-w-sm md:my-auto">
         <h2 className="mb-1 font-display text-2xl">Registrar pago</h2>
-        <p className="mb-3 text-sm text-stone-600">
+        <p className="mb-3 text-sm text-texto-suave">
           {alumna.firstName} {alumna.lastName} · {alumna.planName}
         </p>
         {hecho ? (
-          <p role="status" className="mb-3 font-semibold text-green-700">
+          <p role="status" className="mb-3 font-semibold text-green-700 dark:text-green-400">
             Listo, vence el {formatFecha(pago.data.endDate)}
           </p>
         ) : (
@@ -46,7 +46,7 @@ export default function RegistrarPagoDialog({ alumna, onCerrar, onPagado }: Prop
           </Select>
         )}
         {pago.isError && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
+          <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
             {pago.error instanceof ApiError ? pago.error.message : 'No se pudo registrar el pago.'}
           </p>
         )}

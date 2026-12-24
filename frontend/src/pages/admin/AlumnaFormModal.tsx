@@ -133,7 +133,7 @@ export default function AlumnaFormModal({ alumna, onCerrar }: Props) {
           )}
 
           {errorForm && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {errorForm}
             </p>
           )}

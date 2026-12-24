@@ -16,8 +16,8 @@ const METODOS: Record<Pago['method'], string> = {
 function Tarjeta({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <Card>
-      <p className="text-sm text-stone-600">{titulo}</p>
-      <p className="font-display text-4xl leading-none text-tinta">{valor}</p>
+      <p className="text-sm text-texto-suave">{titulo}</p>
+      <p className="font-display text-4xl leading-none text-texto">{valor}</p>
     </Card>
   )
 }
@@ -43,7 +43,7 @@ export default function Dashboard() {
       <section>
         <h2 className="mb-2 font-display text-2xl">Vencen esta semana</h2>
         {data.proximos.length === 0 ? (
-          <p className="text-stone-600">Nadie vence esta semana 🎉</p>
+          <p className="text-texto-suave">Nadie vence esta semana 🎉</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {data.proximos.map((a) => (
@@ -53,7 +53,7 @@ export default function Dashboard() {
                     <p className="font-semibold">
                       {a.firstName} {a.lastName}
                     </p>
-                    <p className="text-sm text-stone-600">{a.endDate ? formatFecha(a.endDate) : '—'}</p>
+                    <p className="text-sm text-texto-suave">{a.endDate ? formatFecha(a.endDate) : '—'}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <EstadoBadge estado={a.estado} />
@@ -71,7 +71,7 @@ export default function Dashboard() {
       <section>
         <h2 className="mb-2 font-display text-2xl">Últimos pagos</h2>
         {data.ultimosPagos.length === 0 ? (
-          <p className="text-stone-600">Todavía no hay pagos.</p>
+          <p className="text-texto-suave">Todavía no hay pagos.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {data.ultimosPagos.map((p) => (
@@ -79,7 +79,7 @@ export default function Dashboard() {
                 <Card className="flex items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold">{p.alumnaNombre}</p>
-                    <p className="text-sm text-stone-600">
+                    <p className="text-sm text-texto-suave">
                       {p.planName} · {METODOS[p.method]}
                     </p>
                   </div>

@@ -24,7 +24,7 @@ export default function Login() {
   })
 
   return (
-    <div className="min-h-screen bg-crema/30">
+    <div className="min-h-screen bg-fondo">
       <BrandHeader />
       <main className="mx-auto max-w-sm p-4">
         <Card>
@@ -54,7 +54,7 @@ export default function Login() {
             />
             <Button disabled={login.isPending || login.isSuccess}>Entrar</Button>
             {login.isError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {login.error instanceof ApiError ? login.error.message : 'No se pudo iniciar sesión.'}
               </p>
             )}

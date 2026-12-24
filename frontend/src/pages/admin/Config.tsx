@@ -47,14 +47,14 @@ export default function Config() {
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-display text-2xl">Avisos por Telegram</h2>
-        <p className="text-sm text-stone-600">Recibís un mensaje cada vez que una alumna paga.</p>
+        <p className="text-sm text-texto-suave">Recibís un mensaje cada vez que una alumna paga.</p>
         <div>
           <Button onClick={() => probar.mutate()} disabled={probar.isPending}>
             {probar.isPending ? 'Enviando…' : 'Probar aviso de Telegram'}
           </Button>
         </div>
         {mensaje && (
-          <p role={probar.isError ? 'alert' : 'status'} className={probar.isError ? 'text-sm text-red-600' : 'text-sm text-green-700'}>
+          <p role={probar.isError ? 'alert' : 'status'} className={probar.isError ? 'text-sm text-red-600 dark:text-red-400' : 'text-sm text-green-700 dark:text-green-400'}>
             {mensaje}
           </p>
         )}

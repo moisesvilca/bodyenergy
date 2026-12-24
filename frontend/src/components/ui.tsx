@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 
 const campo =
-  'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'w-full rounded-lg border border-borde bg-campo px-3 py-2 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'ghost'
@@ -14,7 +14,7 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
   const estilos =
     variant === 'primary'
       ? 'bg-brand text-white hover:bg-brand-dark'
-      : 'bg-transparent text-tinta hover:bg-stone-200'
+      : 'bg-transparent text-texto hover:bg-fondo'
   return <button className={`${base} ${estilos} ${className}`} {...props} />
 }
 
@@ -41,12 +41,12 @@ export function Input({ label, error, hint, id, className = '', ...props }: Inpu
         {...props}
       />
       {hint && (
-        <p id={ayudaId} className="text-xs text-stone-500">
+        <p id={ayudaId} className="text-xs text-texto-suave">
           {hint}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -77,7 +77,7 @@ export function Select({ label, id, className = '', children, ...props }: Select
 
 export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
   return (
-    <div className={`rounded-xl border border-stone-200 bg-white p-4 shadow-sm ${className}`} {...props}>
+    <div className={`rounded-xl border border-borde bg-superficie p-4 shadow-sm ${className}`} {...props}>
       {children}
     </div>
   )

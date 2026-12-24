@@ -15,7 +15,7 @@ const secundarios = [
   ['/admin/config', 'Configuración'],
 ] as const
 
-const claseLink = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-brand font-bold' : 'text-tinta')
+const claseLink = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-brand font-bold' : 'text-texto')
 
 export default function AdminLayout() {
   const navigate = useNavigate()
@@ -29,17 +29,17 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-crema/30 text-tinta">
+    <div className="min-h-screen bg-fondo text-texto">
       <BrandHeader compact />
       <div className="md:flex">
         {/* Escritorio: navegación lateral */}
-        <nav aria-label="Principal" className="hidden w-52 flex-col gap-3 border-r border-stone-200 p-4 md:flex">
+        <nav aria-label="Principal" className="hidden w-52 flex-col gap-3 border-r border-borde p-4 md:flex">
           {[...principales, ...secundarios].map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/admin'} className={claseLink}>
               {label}
             </NavLink>
           ))}
-          <button className="mt-4 text-left text-stone-600 hover:text-brand" onClick={salir}>
+          <button className="mt-4 text-left text-texto-suave hover:text-brand" onClick={salir}>
             Salir
           </button>
         </nav>
@@ -52,7 +52,7 @@ export default function AdminLayout() {
       {/* Celular: barra inferior fija */}
       <nav
         aria-label="Móvil"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-stone-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-borde bg-superficie md:hidden"
       >
         {principales.map(([to, label]) => (
           <NavLink
@@ -75,7 +75,7 @@ export default function AdminLayout() {
       </nav>
 
       {masAbierto && (
-        <div className="fixed inset-x-0 bottom-12 z-30 flex flex-col border-t border-stone-200 bg-white shadow-lg md:hidden">
+        <div className="fixed inset-x-0 bottom-12 z-30 flex flex-col border-t border-borde bg-superficie shadow-lg md:hidden">
           {secundarios.map(([to, label]) => (
             <NavLink
               key={to}
@@ -86,7 +86,7 @@ export default function AdminLayout() {
               {label}
             </NavLink>
           ))}
-          <button className="px-4 py-3 text-left text-stone-600" onClick={salir}>
+          <button className="px-4 py-3 text-left text-texto-suave" onClick={salir}>
             Salir
           </button>
         </div>

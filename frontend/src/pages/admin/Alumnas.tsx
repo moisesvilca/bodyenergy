@@ -65,7 +65,7 @@ export default function Alumnas() {
             className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               estado === f.valor
                 ? 'border-brand bg-brand text-white'
-                : 'border-stone-300 bg-white text-tinta hover:bg-stone-100'
+                : 'border-borde bg-superficie text-texto hover:bg-fondo'
             }`}
           >
             {f.texto}
@@ -79,7 +79,7 @@ export default function Alumnas() {
             setInactivas((x) => !x)
           }}
           className={`min-h-11 rounded-full border border-dashed px-4 py-2 text-sm font-medium transition-colors ${
-            inactivas ? 'border-tinta bg-tinta text-white' : 'border-stone-400 bg-white text-tinta hover:bg-stone-100'
+            inactivas ? 'border-texto bg-texto text-superficie' : 'border-borde bg-superficie text-texto hover:bg-fondo'
           }`}
         >
           Mostrar inactivas
@@ -91,7 +91,7 @@ export default function Alumnas() {
       ) : isError ? (
         <p role="alert">No pudimos cargar las alumnas.</p>
       ) : data.length === 0 ? (
-        <p className="text-stone-600">No hay alumnas para mostrar.</p>
+        <p className="text-texto-suave">No hay alumnas para mostrar.</p>
       ) : (
         <>
           <ul className="flex flex-col gap-2 md:hidden">
@@ -100,16 +100,16 @@ export default function Alumnas() {
                 <button
                   type="button"
                   onClick={() => setForm(a)}
-                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white p-4 text-left shadow-sm"
+                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-borde bg-superficie p-4 text-left shadow-sm"
                 >
                   <div>
                     <p className="font-semibold">
                       {a.firstName} {a.lastName}
                     </p>
-                    <p className="text-sm text-stone-600">
+                    <p className="text-sm text-texto-suave">
                       DNI {a.dni} · {a.planName}
                     </p>
-                    <p className="text-sm text-stone-600">{vence(a)}</p>
+                    <p className="text-sm text-texto-suave">{vence(a)}</p>
                   </div>
                   <EstadoBadge estado={a.estado} inactiva={!a.isActive} />
                 </button>
@@ -118,7 +118,7 @@ export default function Alumnas() {
           </ul>
 
           <table className="hidden w-full text-left md:table">
-            <thead className="text-sm text-stone-600">
+            <thead className="text-sm text-texto-suave">
               <tr>
                 <th className="py-2">Alumna</th>
                 <th>DNI</th>
@@ -130,7 +130,7 @@ export default function Alumnas() {
             </thead>
             <tbody>
               {data.map((a) => (
-                <tr key={a.id} className="border-t border-stone-200">
+                <tr key={a.id} className="border-t border-borde">
                   <td className="py-2 font-semibold">
                     {a.firstName} {a.lastName}
                   </td>

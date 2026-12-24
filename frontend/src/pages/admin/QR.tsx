@@ -10,7 +10,7 @@ export default function QR() {
         @page { size: A4; margin: 15mm; }
         @media print {
           nav, header, .no-imprimir, [data-demo-banner] { display: none !important; }
-          body, .bg-crema\\/30 { background: #fff !important; }
+          body, .bg-fondo { background: #fff !important; }
           main { padding: 0 !important; }
           .cartel {
             box-shadow: none !important;
@@ -23,7 +23,7 @@ export default function QR() {
 
       <h1 className="no-imprimir self-start font-display text-3xl print:hidden">QR de pago</h1>
 
-      <div className="cartel flex w-full max-w-xl flex-col items-center gap-6 rounded-xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+      <div className="cartel flex w-full max-w-xl flex-col items-center gap-6 rounded-xl border border-borde bg-superficie p-8 text-center shadow-sm">
         <img src="/brand/logo.png" alt="Body Energy" className="h-24 w-auto" />
         <p className="font-display text-5xl leading-none text-brand sm:text-6xl">ESCANEÁ Y PAGÁ TU CUOTA</p>
         <QRCodeSVG value={url} size={320} level="M" marginSize={2} className="h-auto max-w-full" />

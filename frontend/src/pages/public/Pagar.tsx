@@ -47,7 +47,7 @@ export default function Pagar() {
   }
 
   return (
-    <div className="min-h-screen bg-crema/40">
+    <div className="min-h-screen bg-fondo">
       <BrandHeader backgroundImage="/brand/equipo.jpg" />
       <main className="mx-auto flex max-w-md flex-col gap-5 px-5 py-8">
         <h2 className="font-display text-4xl leading-none">Pagá tu membresía</h2>
@@ -79,18 +79,18 @@ export default function Pagar() {
           <Card className="flex flex-col gap-3 p-5">
             <p className="font-display text-3xl leading-none">¡Hola, {m.firstName}!</p>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-stone-600">Plan {m.planName}</p>
+              <p className="text-texto-suave">Plan {m.planName}</p>
               <EstadoBadge estado={m.estado} />
             </div>
             <p className="font-display text-5xl leading-none text-brand">{formatARS(m.price)}</p>
-            <p className="text-stone-600">
+            <p className="text-texto-suave">
               {m.endDate ? `Vence el ${formatFecha(m.endDate)}` : 'Todavía no tenés una membresía activa'}
             </p>
             <Button className="mt-2 w-full py-4 text-lg" disabled={pay.isPending || pay.isSuccess} onClick={() => pay.mutate(documento)}>
               {pay.isPending ? 'Conectando…' : 'Pagar con Mercado Pago'}
             </Button>
             {pay.isError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {mensajeDeError(pay.error)}
               </p>
             )}

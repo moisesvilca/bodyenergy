@@ -10,11 +10,11 @@ const mensajes = {
 export default function Resultado({ estado }: { estado: keyof typeof mensajes }) {
   const { titulo, cuerpo } = mensajes[estado]
   return (
-    <div className="min-h-screen bg-crema/40">
+    <div className="min-h-screen bg-fondo">
       <BrandHeader backgroundImage="/brand/equipo.jpg" />
       <main className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center">
         <h2 className="font-display text-5xl leading-none">{titulo}</h2>
-        <p className="text-lg text-stone-700">{cuerpo}</p>
+        <p className="text-lg text-texto-suave">{cuerpo}</p>
         <Link
           to="/pagar"
           className="mt-4 block w-full rounded-lg bg-brand px-4 py-4 text-lg font-semibold text-white transition-colors hover:bg-brand-dark"

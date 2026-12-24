@@ -1,8 +1,21 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { api } from '../../lib/api'
-import { formatARS, formatFecha } from '../../lib/format'
 import type { IniciarPagoResponse, MembresiaResponse } from '@bodyenergy/shared'
+import BrandHeader from '../../components/BrandHeader'
+import EstadoBadge from '../../components/EstadoBadge'
+import { Button, Card, Input } from '../../components/ui'
+import { ApiError, api } from '../../lib/api'
+import { formatARS, formatFecha } from '../../lib/format'
+import { redirectTo } from '../../lib/navigation'
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 404) return 'No encontramos ese DNI. Consultá en el gimnasio.'
+    if (error.status === 400) return 'Revisá el DNI: tienen que ser 7 u 8 números.'
+    if (error.status === 429) return 'Demasiados intentos. Esperá un minuto y probá de nuevo.'
+  }
+  return 'No pudimos conectarnos. Probá de nuevo.'
+}
 
 export default function Pagar() {
   const [documento, setDocumento] = useState('')
@@ -16,60 +29,74 @@ export default function Pagar() {
   })
 
   const pay = useMutation({
-    mutationFn: () =>
+    mutationFn: (doc: string) =>
       api<IniciarPagoResponse>('/pagos/iniciar', {
         method: 'POST',
-        body: JSON.stringify({ documento }),
+        body: JSON.stringify({ documento: doc }),
       }),
-    onSuccess: (r) => {
-      window.location.href = r.checkoutUrl
-    },
+    onSuccess: (r) => redirectTo(r.checkoutUrl),
   })
 
   const m = lookup.data
 
+  function cambiarDocumento(valor: string) {
+    setDocumento(valor)
+    // Si cambia el DNI, la tarjeta anterior ya no corresponde.
+    lookup.reset()
+    pay.reset()
+  }
+
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-4 text-2xl font-bold">Pagá tu membresía</h1>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          lookup.mutate(documento)
-        }}
-      >
-        <input
-          className="flex-1 rounded border p-2"
-          inputMode="numeric"
-          placeholder="Tu DNI"
-          value={documento}
-          onChange={(e) => setDocumento(e.target.value)}
-          required
-        />
-        <button className="rounded bg-black px-4 py-2 text-white" disabled={lookup.isPending}>
-          Buscar
-        </button>
-      </form>
+    <div className="min-h-screen bg-crema/40">
+      <BrandHeader backgroundImage="/brand/equipo.jpg" />
+      <main className="mx-auto flex max-w-md flex-col gap-5 px-5 py-8">
+        <h2 className="font-display text-4xl leading-none">Pagá tu membresía</h2>
 
-      {lookup.isError && <p className="mt-4 text-red-600">No encontramos ese documento.</p>}
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            lookup.mutate(documento)
+          }}
+        >
+          <Input
+            label="Tu DNI"
+            name="documento"
+            inputMode="numeric"
+            autoComplete="off"
+            className="py-3 text-lg"
+            value={documento}
+            onChange={(e) => cambiarDocumento(e.target.value)}
+            error={lookup.isError ? mensajeDeError(lookup.error) : null}
+            required
+          />
+          <Button type="submit" className="w-full py-3 text-lg" disabled={lookup.isPending}>
+            {lookup.isPending ? 'Buscando…' : 'Buscar'}
+          </Button>
+        </form>
 
-      {m && (
-        <section className="mt-6 rounded border p-4">
-          <p>Hola, {m.firstName}</p>
-          <p>
-            Plan {m.planName} - {formatARS(m.price)}
-          </p>
-          <p>Vence: {m.endDate ? formatFecha(m.endDate) : '-'}</p>
-          <button
-            className="mt-4 w-full rounded bg-blue-600 py-2 text-white"
-            disabled={pay.isPending}
-            onClick={() => pay.mutate()}
-          >
-            Pagar con Mercado Pago
-          </button>
-          {pay.isError && <p className="mt-2 text-red-600">No se pudo iniciar el pago.</p>}
-        </section>
-      )}
-    </main>
+        {m && (
+          <Card className="flex flex-col gap-3 p-5">
+            <p className="font-display text-3xl leading-none">¡Hola, {m.firstName}!</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-stone-600">Plan {m.planName}</p>
+              <EstadoBadge estado={m.estado} />
+            </div>
+            <p className="font-display text-5xl leading-none text-brand">{formatARS(m.price)}</p>
+            <p className="text-stone-600">
+              {m.endDate ? `Vence el ${formatFecha(m.endDate)}` : 'Todavía no tenés una membresía activa'}
+            </p>
+            <Button className="mt-2 w-full py-4 text-lg" disabled={pay.isPending} onClick={() => pay.mutate(documento)}>
+              {pay.isPending ? 'Conectando…' : 'Pagar con Mercado Pago'}
+            </Button>
+            {pay.isError && (
+              <p role="alert" className="text-sm text-red-600">
+                {mensajeDeError(pay.error)}
+              </p>
+            )}
+          </Card>
+        )}
+      </main>
+    </div>
   )
 }

@@ -30,7 +30,7 @@ export default function Pagar() {
 
   return (
     <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-4 text-2xl font-bold">BodyEnergy â€“ Pagar membresÃ­a</h1>
+      <h1 className="mb-4 text-2xl font-bold">Pagá tu membresía</h1>
       <form
         className="flex gap-2"
         onSubmit={(e) => {

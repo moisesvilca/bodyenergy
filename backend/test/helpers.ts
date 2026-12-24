@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { buildApp } from '../src/app.js';
 import { loadConfig, type Config } from '../src/config.js';
 import { createDb } from '../src/db/client.js';
+import { ensureAdmin } from '../src/services/auth.js';
 import { FakeClock, FakeEmail, FakeMp, FakeOwner } from './fakes.js';
 
 // Independiente del cwd: se resuelve desde este archivo.
@@ -18,6 +19,20 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     publicUrl: 'https://gym.test',
     ...overrides,
   };
+}
+
+/** Crea el admin `dueno@test.com`, hace login y devuelve el header de autorización. */
+export async function authHeader(
+  ctx: Pick<Awaited<ReturnType<typeof createTestContext>>, 'app' | 'db'>,
+): Promise<{ authorization: string }> {
+  const password = 'clave-de-test';
+  await ensureAdmin(ctx.db, { email: 'dueno@test.com', password });
+  const res = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/auth/login',
+    payload: { email: 'dueno@test.com', password },
+  });
+  return { authorization: `Bearer ${res.json().token}` };
 }
 
 export async function createTestContext(overrides: Partial<Config> = {}) {

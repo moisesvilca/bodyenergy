@@ -2,10 +2,12 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance } from 'fastify';
+import fastifyJwt from '@fastify/jwt';
+import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import type { Config } from './config.js';
 import type { Db } from './db/client.js';
-import { registerErrorHandler } from './errors.js';
+import { HttpError, registerErrorHandler } from './errors.js';
+import { authRoutes } from './routes/auth.js';
 import type { Clock, EmailSender, MercadoPagoGateway, OwnerNotifier } from './integrations/types.js';
 
 export interface AppDeps {
@@ -15,6 +17,12 @@ export interface AppDeps {
   owner: OwnerNotifier;
   email: EmailSender;
   clock: Clock;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    requireAdmin: (req: FastifyRequest) => Promise<void>;
+  }
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -35,10 +43,21 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerErrorHandler(app);
   await app.register(rateLimit, { global: false });
+  await app.register(fastifyJwt, { secret: config.jwtSecret });
+
+  // preHandler de las rutas /api/admin/*: sin JWT válido, 401 'Sesión vencida'.
+  app.decorate('requireAdmin', async (req: FastifyRequest) => {
+    try {
+      await req.jwtVerify();
+    } catch {
+      throw new HttpError(401, 'Sesión vencida');
+    }
+  });
 
   await app.register(
     async (api) => {
       api.get('/health', async () => ({ ok: true }));
+      await api.register(authRoutes, { db: deps.db });
       // Las rutas de cada task se registran acá (routes/*.ts).
       api.all('/*', async (_req, reply) => reply.status(404).send({ error: 'No encontrado' }));
     },

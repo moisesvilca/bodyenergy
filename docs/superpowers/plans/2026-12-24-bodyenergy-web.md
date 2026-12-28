@@ -1,5 +1,7 @@
 # BodyEnergy: plan de implementación
 
+> **Cambios del 2026-12-28 (Task 19):** hosting en **Railway Hobby** con Postgres de Railway (o Neon); **dominio propio** decidido por el usuario; Railway Hobby bloquea el SMTP saliente, así que los recordatorios por email van con **Resend sobre HTTPS** (Task 12) y el SMTP de Gmail queda descartado; se agregan `railway.json`, apagado ordenado (SIGTERM/SIGINT) y `.gitattributes` (LF). Las tareas no se reescriben.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Sistema de cobros de Body Energy. Las alumnas pagan su membresía con Mercado Pago desde el celular (link/QR); el dueño recibe un Telegram por cada pago; las alumnas reciben recordatorios por email; el dueño administra todo desde un panel con la identidad visual del gimnasio.

@@ -40,11 +40,11 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 
 ## 3. Restricciones
 
-- **Costo:** ~USD 5/mes en total (solo el hosting de la API siempre encendida). Base de datos, frontend, Telegram y email en planes gratuitos.
+- **Costo:** ~USD 5/mes en total (solo el hosting de la API siempre encendida). Base de datos (Neon) y Telegram en planes gratuitos (o Postgres de Railway, que usa crédito del mismo plan); email por Resend (plan gratuito).
 - **País:** Argentina. Moneda ARS, identificación por DNI, zona horaria configurable (por defecto `America/Argentina/Cordoba`).
 - **Idioma:** todo en español (rioplatense, "vos": "Pagá tu membresía"), código incluido.
 - **Frontend (se mantiene):** React 19 + Vite + TypeScript + Tailwind 4 + React Router + TanStack Query (`frontend/`).
-- **Backend: Node + TypeScript (decisión del usuario, reemplaza a .NET).** Node 24 LTS en producción (en la máquina local hay Node 26, compatible), **Fastify** (con `@fastify/static`, `@fastify/rate-limit`, `@fastify/jwt`), **Drizzle ORM** + PostgreSQL en Neon (con migraciones de `drizzle-kit`), **Zod** para validar entradas, el SDK oficial `mercadopago`, **Nodemailer** (SMTP de Gmail), la API HTTP de Telegram con `fetch`, `bcryptjs` para contraseñas y **croner** para el job diario con zona horaria. Tests con **Vitest**. Las librerías concretas son mi propuesta; quien construye puede cambiar alguna por una equivalente sin cambiar el diseño.
+- **Backend: Node + TypeScript (decisión del usuario, reemplaza a .NET).** Node 24 LTS en producción (en la máquina local hay Node 26, compatible), **Fastify** (con `@fastify/static`, `@fastify/rate-limit`, `@fastify/jwt`), **Drizzle ORM** + PostgreSQL en Neon (con migraciones de `drizzle-kit`), **Zod** para validar entradas, el SDK oficial `mercadopago`, **Nodemailer** (SMTP; en Railway, Resend por HTTPS, ver §9), la API HTTP de Telegram con `fetch`, `bcryptjs` para contraseñas y **croner** para el job diario con zona horaria. Tests con **Vitest**. Las librerías concretas son mi propuesta; quien construye puede cambiar alguna por una equivalente sin cambiar el diseño.
 - **Un solo repo (decisión del usuario)** en `C:\projects\Body.Energy`, con **npm workspaces**:
   - `frontend/`: la app React (ya existe).
   - `backend/`: la API Node. **El scaffold .NET actual se borra** (está vacío, sin lógica ni commits).
@@ -67,7 +67,7 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 | .NET (el scaffold que había) | Muy sólido y tipado; `BackgroundService` para el job | Dos lenguajes en el repo, contrato a mano, 5 capas sobredimensionadas, SDK de MP para .NET menos mantenido |
 | **Node + TypeScript (elegido por el usuario)** | Un solo lenguaje, tipos compartidos, el SDK de MP más usado, más liviano | Se tira el scaffold .NET (vacío); exige validar entradas con disciplina (Zod) |
 
-Canales: para el dueño se usa Telegram (gratis, instantáneo) en vez de WhatsApp (pago); para las alumnas, email por Gmail (gratis). El job diario corre dentro del mismo proceso (croner), sin colas ni infraestructura extra.
+Canales: para el dueño se usa Telegram (gratis, instantáneo) en vez de WhatsApp (pago); para las alumnas, email (Resend por HTTPS; Gmail SMTP descartado por el bloqueo de Railway Hobby). El job diario corre dentro del mismo proceso (croner), sin colas ni infraestructura extra.
 
 **Estructura del backend** (decisión mía, liviana para el tamaño del proyecto): `src/routes/` (HTTP: validan con Zod y llaman a servicios), `src/services/` (lógica: membresías, pagos, recordatorios; **funciones puras** para la regla de renovación, el cálculo de estado y la selección de recordatorios), `src/integrations/` (Mercado Pago, Telegram, email, detrás de interfaces simples para poder usar fakes en los tests), `src/db/` (esquema y cliente de Drizzle), `src/jobs/` (recordatorio diario). Las fechas de calendario (`endDate`) se guardan como `date` de Postgres y se manejan como strings `YYYY-MM-DD` calculadas en la zona horaria configurada, nunca como `Date` con hora.
 
@@ -178,12 +178,12 @@ PWA instalable (manifest e ícono con el logo) para que el dueño tenga el panel
 
 ## 9. Despliegue
 
-- **Sin dominio propio (decisión del usuario):** todo en planes gratuitos.
+- **Dominio propio (decisión del usuario, 2026-12-28):** se usa un dominio propio apuntado al servicio con Custom Domain de Railway (CNAME + TXT). Hosting en **Railway Hobby** (~USD 5/mes); Postgres en el mismo proyecto de Railway (o Neon gratis).
   - **Una sola publicación (decisión del usuario):** la API Fastify sirve el build de React (`frontend/dist`) con `@fastify/static`, con fallback a `index.html` para toda ruta que no empiece con `/api`. Un solo Dockerfile (o build de Node del host) compila `shared`, `frontend` y `backend`. La web y `/api` comparten origen: no hace falta CORS ni `VITE_API_URL` en producción (el proxy de Vite queda solo para desarrollo). La dirección pública es el subdominio gratuito del host de la API (por ejemplo `bodyenergy.up.railway.app`). **El nombre del subdominio se fija antes de imprimir el cartel del QR y no se cambia después.**
-  - Emails de recordatorio por **SMTP de una cuenta Gmail del gimnasio**, con una contraseña de aplicación (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y remitente por variables de entorno). No se usa Resend, porque sin dominio verificado no puede enviar a cualquier destinatario. Gmail tiene un límite de ~500 emails por día, de sobra para 200 alumnas. Los emails van en texto simple con poco HTML y un solo link, para reducir el riesgo de spam.
-  - El envío de email queda detrás de una interfaz, así que si mañana se compra un dominio se cambia a Resend sin tocar la lógica.
+  - Emails de recordatorio por **Resend sobre HTTPS** (con el dominio propio verificado). **Se descartó el SMTP de Gmail** porque Railway Hobby bloquea el SMTP saliente (puertos 25/465/587). Los emails van en texto simple con poco HTML y un solo link, para reducir el riesgo de spam. Implementación pendiente (Task 12); mientras tanto los emails solo se loguean.
+  - El envío de email queda detrás de una interfaz, así que cambiar de proveedor no toca la lógica.
 - API + web: un host siempre encendido de ~USD 5/mes (Railway, Fly.io, Render o similar; elige quien construye). Tiene que estar siempre encendido por el webhook y el job de las 9:00.
-- Base de datos: Neon, plan gratuito. Migraciones con `drizzle-kit`, aplicadas al arrancar o en el deploy.
+- Base de datos: Postgres de Railway en el mismo proyecto (recomendado) o Neon, plan gratuito. Migraciones con `drizzle-kit`, aplicadas al arrancar o en el deploy.
 - Telegram: el dueño crea el bot con @BotFather y le escribe una vez. `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` van por variables de entorno.
 - Mercado Pago: credenciales de producción de la cuenta del gimnasio; se prueba primero con las credenciales y los usuarios de prueba.
 

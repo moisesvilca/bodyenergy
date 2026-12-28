@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+backend/.data
+.git
+docs
+.superpowers
+.claude
+**/.env
+**/.env.*
+!**/.env.example
+frontend/.env.demo

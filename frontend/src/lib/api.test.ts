@@ -45,7 +45,7 @@ describe('api', () => {
   it('solo manda Content-Type cuando hay body', async () => {
     const fetchMock = vi.fn().mockImplementation(async () => respuesta(200, {}))
     vi.stubGlobal('fetch', fetchMock)
-    await api('/admin/telegram/prueba', { method: 'POST' })
+    await api('/admin/pagos/manual', { method: 'POST' })
     await api('/admin/planes', { method: 'POST', body: JSON.stringify({ a: 1 }) })
     const sin = fetchMock.mock.calls[0][1] as RequestInit
     const con = fetchMock.mock.calls[1][1] as RequestInit

@@ -303,10 +303,6 @@ function route(db: DemoDb, path: string, init: RequestInit): { status: number; b
       if (!s || !s.isActive) throw new DemoError(404, 'No encontramos esa alumna')
       return { status: 200, body: { endDate: renovar(db, s, metodo, today) }, dirty: true }
     }
-
-    if (ruta === '/admin/telegram/prueba' && method === 'POST') {
-      return { status: 200, body: { ok: true } }
-    }
   }
 
   throw new DemoError(404, 'No encontrado')

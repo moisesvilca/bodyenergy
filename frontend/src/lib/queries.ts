@@ -92,5 +92,3 @@ export function usePagoManual() {
   })
 }
 
-export const useProbarTelegram = () =>
-  useMutation({ mutationFn: () => api<void>('/admin/telegram/prueba', { method: 'POST' }) })

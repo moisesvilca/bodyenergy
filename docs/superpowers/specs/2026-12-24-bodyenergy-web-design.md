@@ -19,7 +19,7 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 **Objetivos**
 - Pago de la membresía desde el celular, por link o QR, con Mercado Pago.
 - Renovación automática de la membresía cuando Mercado Pago confirma el pago.
-- Aviso al dueño por Telegram en cada pago aprobado.
+- Aviso al dueño en cada pago aprobado. **Pospuesto por decisión del usuario (2026-12-29):** por ahora el aviso solo se registra en el log del servidor; Telegram o WhatsApp pueden venir más adelante detrás de la misma interfaz.
 - Recordatorio automático por email a la alumna: 3 días antes del vencimiento, el día del vencimiento y el día después.
 - Panel del dueño: resumen, alumnas, planes, pagos y QR imprimible.
 - Identidad visual de Body Energy (ver §8).
@@ -40,17 +40,17 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 
 ## 3. Restricciones
 
-- **Costo:** ~USD 5/mes en total (solo el hosting de la API siempre encendida). Base de datos (Neon) y Telegram en planes gratuitos (o Postgres de Railway, que usa crédito del mismo plan); email por Resend (plan gratuito).
+- **Costo:** ~USD 5/mes en total (solo el hosting de la API siempre encendida). Base de datos (Neon) en plan gratuito (o Postgres de Railway, que usa crédito del mismo plan); email por Resend (plan gratuito).
 - **País:** Argentina. Moneda ARS, identificación por DNI, zona horaria configurable (por defecto `America/Argentina/Cordoba`).
 - **Idioma:** todo en español (rioplatense, "vos": "Pagá tu membresía"), código incluido.
 - **Frontend (se mantiene):** React 19 + Vite + TypeScript + Tailwind 4 + React Router + TanStack Query (`frontend/`).
-- **Backend: Node + TypeScript (decisión del usuario, reemplaza a .NET).** Node 24 LTS en producción (en la máquina local hay Node 26, compatible), **Fastify** (con `@fastify/static`, `@fastify/rate-limit`, `@fastify/jwt`), **Drizzle ORM** + PostgreSQL en Neon (con migraciones de `drizzle-kit`), **Zod** para validar entradas, el SDK oficial `mercadopago`, **Nodemailer** (SMTP; en Railway, Resend por HTTPS, ver §9), la API HTTP de Telegram con `fetch`, `bcryptjs` para contraseñas y **croner** para el job diario con zona horaria. Tests con **Vitest**. Las librerías concretas son mi propuesta; quien construye puede cambiar alguna por una equivalente sin cambiar el diseño.
+- **Backend: Node + TypeScript (decisión del usuario, reemplaza a .NET).** Node 24 LTS en producción (en la máquina local hay Node 26, compatible), **Fastify** (con `@fastify/static`, `@fastify/rate-limit`, `@fastify/jwt`), **Drizzle ORM** + PostgreSQL en Neon (con migraciones de `drizzle-kit`), **Zod** para validar entradas, el SDK oficial `mercadopago`, **Nodemailer** (SMTP; en Railway, Resend por HTTPS, ver §9), `bcryptjs` para contraseñas y **croner** para el job diario con zona horaria. Tests con **Vitest**. Las librerías concretas son mi propuesta; quien construye puede cambiar alguna por una equivalente sin cambiar el diseño.
 - **Un solo repo (decisión del usuario)** en `C:\projects\Body.Energy`, con **npm workspaces**:
   - `frontend/`: la app React (ya existe).
   - `backend/`: la API Node. **El scaffold .NET actual se borra** (está vacío, sin lógica ni commits).
   - `shared/`: esquemas Zod y tipos TypeScript del contrato (requests y responses), importados por los dos. **Reemplaza a `frontend/src/lib/types.ts` mantenido a mano**: si cambia el contrato y no coincide, falla la compilación.
   - Hoy `frontend/` y `backend/` tienen cada uno su `.git` sin commits ni remotos: se borran y se hace `git init` en la raíz, con un `.gitignore` raíz. `requerimientos.md` y `docs/` quedan versionados. Los dos `CLAUDE.md` se reemplazan por uno en la raíz que describa el nuevo stack.
-- **Credenciales** (Mercado Pago, Telegram, email, JWT, base de datos) solo por variables de entorno.
+- **Credenciales** (Mercado Pago, email, JWT, base de datos) solo por variables de entorno.
 
 ## 4. Enfoques considerados
 
@@ -67,9 +67,9 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 | .NET (el scaffold que había) | Muy sólido y tipado; `BackgroundService` para el job | Dos lenguajes en el repo, contrato a mano, 5 capas sobredimensionadas, SDK de MP para .NET menos mantenido |
 | **Node + TypeScript (elegido por el usuario)** | Un solo lenguaje, tipos compartidos, el SDK de MP más usado, más liviano | Se tira el scaffold .NET (vacío); exige validar entradas con disciplina (Zod) |
 
-Canales: para el dueño se usa Telegram (gratis, instantáneo) en vez de WhatsApp (pago); para las alumnas, email (Resend por HTTPS; Gmail SMTP descartado por el bloqueo de Railway Hobby). El job diario corre dentro del mismo proceso (croner), sin colas ni infraestructura extra.
+Canales: el aviso al dueño queda pospuesto (por ahora solo log; Telegram o WhatsApp más adelante); para las alumnas, email (Resend por HTTPS; Gmail SMTP descartado por el bloqueo de Railway Hobby). El job diario corre dentro del mismo proceso (croner), sin colas ni infraestructura extra.
 
-**Estructura del backend** (decisión mía, liviana para el tamaño del proyecto): `src/routes/` (HTTP: validan con Zod y llaman a servicios), `src/services/` (lógica: membresías, pagos, recordatorios; **funciones puras** para la regla de renovación, el cálculo de estado y la selección de recordatorios), `src/integrations/` (Mercado Pago, Telegram, email, detrás de interfaces simples para poder usar fakes en los tests), `src/db/` (esquema y cliente de Drizzle), `src/jobs/` (recordatorio diario). Las fechas de calendario (`endDate`) se guardan como `date` de Postgres y se manejan como strings `YYYY-MM-DD` calculadas en la zona horaria configurada, nunca como `Date` con hora.
+**Estructura del backend** (decisión mía, liviana para el tamaño del proyecto): `src/routes/` (HTTP: validan con Zod y llaman a servicios), `src/services/` (lógica: membresías, pagos, recordatorios; **funciones puras** para la regla de renovación, el cálculo de estado y la selección de recordatorios), `src/integrations/` (Mercado Pago, aviso al dueño, email, detrás de interfaces simples para poder usar fakes en los tests), `src/db/` (esquema y cliente de Drizzle), `src/jobs/` (recordatorio diario). Las fechas de calendario (`endDate`) se guardan como `date` de Postgres y se manejan como strings `YYYY-MM-DD` calculadas en la zona horaria configurada, nunca como `Date` con hora.
 
 ## 5. Cómo funciona (flujos)
 
@@ -79,14 +79,14 @@ Canales: para el dueño se usa Telegram (gratis, instantáneo) en vez de WhatsAp
 3. Toca "Pagar con Mercado Pago" → `POST /api/pagos/iniciar` crea un `Payment` en estado `Pending` y una preferencia de Checkout Pro (`external_reference = Payment.Id`, `back_urls` a `/pago/exito|pendiente|error`, `notification_url` al webhook). Devuelve `checkoutUrl` y el frontend redirige.
 4. La alumna paga dentro de Mercado Pago y vuelve a la página de resultado. Esa página es solo informativa: **nunca** renueva nada.
 5. Mercado Pago llama a `POST /api/webhooks/mercadopago`. La API valida `x-signature`, consulta `GET /v1/payments/{id}` (nunca confía en el payload) y hace un upsert por `MpPaymentId` único (Mercado Pago reenvía eventos).
-6. Si el pago pasa a `approved` por primera vez: se renueva la membresía con `EndDate = max(hoy, EndDate actual) + duración del plan` y se le manda un Telegram al dueño:
+6. Si el pago pasa a `approved` por primera vez: se renueva la membresía con `EndDate = max(hoy, EndDate actual) + duración del plan` y se avisa al dueño (por ahora el aviso solo se registra en el log; Telegram/WhatsApp pueden venir más adelante):
    `💸 Pagó María Gómez · Plan Mensual · $25.000 · vence 15/02/2027`.
 7. Si queda `rejected` o `cancelled`, se registra el estado y no se avisa.
 
 La alumna paga siempre el plan que tiene asignado. Si quiere cambiar de plan, lo cambia el dueño desde el panel.
 
 ### 5.2 Pago manual (efectivo o transferencia), decisión mía
-Desde el panel, el dueño puede "Registrar pago" a una alumna (método: efectivo o transferencia). Aplica la misma regla de renovación y queda en el historial. Sin esto, quien paga en mano quedaría figurando como vencida y le seguirían llegando recordatorios. No se envía Telegram, porque el que lo carga es el mismo dueño.
+Desde el panel, el dueño puede "Registrar pago" a una alumna (método: efectivo o transferencia). Aplica la misma regla de renovación y queda en el historial. Sin esto, quien paga en mano quedaría figurando como vencida y le seguirían llegando recordatorios. No se avisa al dueño, porque el que lo carga es el mismo dueño.
 
 ### 5.3 Recordatorios de vencimiento
 - El job de recordatorios (croner, dentro del proceso de la API) corre una vez por día a las 9:00 de la zona horaria configurada.
@@ -107,7 +107,7 @@ Desde el panel, el dueño puede "Registrar pago" a una alumna (método: efectivo
 
 **`EndDate` es el último día válido, inclusive** (decisión mía): el día del vencimiento la alumna todavía está al día y puede entrenar; desde el día siguiente está vencida. Con la regla `max(hoy, EndDate) + DurationDays`, si paga el mismo día que vence suma desde ese `EndDate`.
 
-**Pagos duplicados** (decisión mía): cada pago aprobado de Mercado Pago extiende la membresía una vez más, así que pagar dos veces equivale a adelantar dos períodos y no se pierde plata. El Telegram al dueño lo marca: "⚠️ Segundo pago en 24 h: la membresía se extendió hasta …", para que pueda devolverlo si fue un error. El anti-objetivo "acreditar dos veces" se refiere al **mismo** pago (mismo `MpPaymentId`), que se evita con el upsert idempotente.
+**Pagos duplicados** (decisión mía): cada pago aprobado de Mercado Pago extiende la membresía una vez más, así que pagar dos veces equivale a adelantar dos períodos y no se pierde plata. El aviso al dueño lo marca: "⚠️ Segundo pago en 24 h: la membresía se extendió hasta …", para que pueda devolverlo si fue un error. El anti-objetivo "acreditar dos veces" se refiere al **mismo** pago (mismo `MpPaymentId`), que se evita con el upsert idempotente.
 
 Estado de una alumna (se calcula, no se guarda): **Al día** (vence en más de 3 días), **Por vencer** (en 3 días o menos), **Vencida** (EndDate < hoy), **Sin membresía**.
 
@@ -124,7 +124,6 @@ Admin (JWT):
 - `GET|POST|PUT /api/admin/alumnas` (+ filtro por estado y búsqueda por nombre o DNI). Dar de baja = `IsActive=false`; no se borran.
 - `GET|POST|PUT /api/admin/planes`
 - `GET /api/admin/pagos` (filtro por mes y estado) · `POST /api/admin/pagos/manual` `{ studentId, method }`
-- `POST /api/admin/telegram/prueba` → manda un mensaje de prueba al dueño
 
 Todos los cuerpos y respuestas se definen como esquemas Zod en `shared/`; el backend los usa para validar y el frontend para tipar. Cambio respecto del frontend actual: `/pagos/iniciar` deja de recibir `planId`, `MembershipSummary` suma `estado`, y `frontend/src/lib/types.ts` se reemplaza por imports de `shared/`.
 
@@ -172,7 +171,7 @@ Todos los cuerpos y respuestas se definen como esquemas Zod en `shared/`; el bac
 - **Planes:** lista, alta y edición (nombre, precio, duración en días, activo).
 - **Pagos:** historial por mes con alumna, monto, método, estado y fecha; total del mes.
 - **QR:** QR grande hacia `/pagar`, listo para imprimir como cartel A4 con el logo y "Escaneá y pagá tu cuota" (ya existe una versión básica en `admin/QR.tsx`).
-- **Más / Configuración:** botón "Probar aviso de Telegram" e instrucciones para vincular el bot.
+- **Más / Configuración:** apariencia (tema) e instrucciones para instalar el panel en el celular.
 
 PWA instalable (manifest e ícono con el logo) para que el dueño tenga el panel como app en el celular.
 
@@ -184,7 +183,6 @@ PWA instalable (manifest e ícono con el logo) para que el dueño tenga el panel
   - El envío de email queda detrás de una interfaz, así que cambiar de proveedor no toca la lógica.
 - API + web: un host siempre encendido de ~USD 5/mes (Railway, Fly.io, Render o similar; elige quien construye). Tiene que estar siempre encendido por el webhook y el job de las 9:00.
 - Base de datos: Postgres de Railway en el mismo proyecto (recomendado) o Neon, plan gratuito. Migraciones con `drizzle-kit`, aplicadas al arrancar o en el deploy.
-- Telegram: el dueño crea el bot con @BotFather y le escribe una vez. `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` van por variables de entorno.
 - Mercado Pago: credenciales de producción de la cuenta del gimnasio; se prueba primero con las credenciales y los usuarios de prueba.
 
 ## 10. Calidad y pruebas

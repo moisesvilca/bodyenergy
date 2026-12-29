@@ -1,6 +1,6 @@
 # Body Energy: cobros de membresías
 
-Sistema de cobros para Body Energy, un gimnasio chico exclusivo para mujeres. Las alumnas pagan su membresía con Mercado Pago desde el celular (link o QR), el dueño recibe un aviso por Telegram con cada pago, las alumnas reciben recordatorios de vencimiento por email y el dueño administra todo desde un panel (`/admin`).
+Sistema de cobros para Body Energy, un gimnasio chico exclusivo para mujeres. Las alumnas pagan su membresía con Mercado Pago desde el celular (link o QR), el aviso de cada pago al dueño por ahora solo queda en el log del servidor (otro canal, como WhatsApp o Telegram, se verá más adelante), las alumnas reciben recordatorios de vencimiento por email y el dueño administra todo desde un panel (`/admin`).
 
 Es un monorepo con npm workspaces: `shared/` (contrato Zod), `backend/` (Fastify + Drizzle, sirve también la web) y `frontend/` (React + Vite + Tailwind). En producción es **un solo servicio** (API + web) más una base PostgreSQL.
 
@@ -45,8 +45,6 @@ El repo trae un `Dockerfile` y un `railway.json` (healthcheck en `/api/health`, 
    | `STATIC_DIR` | No | Por defecto `../frontend/dist`. |
    | `MP_ACCESS_TOKEN` | **Sí** | Access Token de Mercado Pago. |
    | `MP_WEBHOOK_SECRET` | **Sí** | Clave secreta de Webhooks (valida `x-signature`). |
-   | `TELEGRAM_BOT_TOKEN` | Opcional (muy recomendada) | Token del bot. Sin esta variable y `TELEGRAM_CHAT_ID`, el dueño **no recibe avisos de pago** (solo quedan en los logs). |
-   | `TELEGRAM_CHAT_ID` | Opcional (muy recomendada) | ID del chat del dueño. |
    | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | No | **No sirven en Railway Hobby**, que bloquea el SMTP saliente (puertos 25/465/587). |
    | `ADMIN_EMAIL` | **Sí** | Email del administrador del panel. |
    | `ADMIN_PASSWORD` | **Sí** | Contraseña fuerte; definila **antes del primer deploy**. |
@@ -71,13 +69,6 @@ El repo trae un `Dockerfile` y un `railway.json` (healthcheck en `/api/health`, 
 3. En *Webhooks* (no IPN) configurá el evento **Pagos** hacia `https://<dominio>/api/webhooks/mercadopago`.
 4. Copiá la **clave secreta** del webhook en `MP_WEBHOOK_SECRET`.
 
-## Telegram
-
-1. Con [@BotFather](https://t.me/BotFather) creá el bot (`/newbot`); te da `TELEGRAM_BOT_TOKEN`.
-2. Mandale `/start` al bot desde la cuenta del dueño.
-3. Abrí `https://api.telegram.org/bot<token>/getUpdates` y copiá `message.chat.id` en `TELEGRAM_CHAT_ID`.
-4. En el panel, *Configuración → Probar aviso de Telegram*.
-
 ## Probar un pago
 
 Con las credenciales de **prueba**, usá un comprador de prueba de Mercado Pago (se crea en *Cuentas de prueba*) y esta tarjeta:
@@ -85,14 +76,13 @@ Con las credenciales de **prueba**, usá un comprador de prueba de Mercado Pago 
 - Mastercard `5031 7557 3453 0604`, CVV `123`, vencimiento `11/30`
 - Titular: `APRO`, DNI `12345678`
 
-Verificá que el pago figure como aprobado, que la membresía se renueve y que llegue el Telegram.
+Verificá que el pago figure como aprobado, que la membresía se renueve y que el aviso al dueño aparezca en el log del servidor (por ahora no hay notificación externa).
 
 ## Puesta en marcha (checklist)
 
 - [ ] Credenciales de **producción** de Mercado Pago cargadas (`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`) y webhook apuntando al dominio final.
 - [ ] Planes cargados.
 - [ ] Alumnas cargadas con su "Vence el".
-- [ ] "Probar aviso de Telegram" funciona.
 - [ ] **Recién con el dominio definitivo**, imprimir el QR desde `/admin/qr`.
 
 ## Backups

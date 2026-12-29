@@ -54,17 +54,14 @@ async function freshDb(): Promise<{ db: Db; close(): Promise<void> }> {
   return { db: drizzle(clone, { schema }) as unknown as Db, close: () => clone.close() };
 }
 
-export async function createTestContext(
-  overrides: Partial<Config> = {},
-  extra: { telegramConfigured?: boolean } = {},
-) {
+export async function createTestContext(overrides: Partial<Config> = {}) {
   const config = testConfig(overrides);
   const { db, close: closeDb } = await freshDb();
   const mp = new FakeMp();
   const owner = new FakeOwner();
   const email = new FakeEmail();
   const clock = new FakeClock(config, '2027-01-10T12:00:00-03:00');
-  const app = await buildApp({ db, config, mp, owner, email, clock, ...extra });
+  const app = await buildApp({ db, config, mp, owner, email, clock });
   await app.ready();
 
   return {

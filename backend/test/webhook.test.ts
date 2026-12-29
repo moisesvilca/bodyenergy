@@ -240,7 +240,7 @@ describe('POST /api/webhooks/mercadopago', () => {
     expect(ctx.owner.messages).toEqual([]);
   });
 
-  it('Telegram caído: 200 y el pago queda aprobado y renovado', async () => {
+  it('aviso al dueño caído: 200 y el pago queda aprobado y renovado', async () => {
     const { pago, alumna } = await seed();
     ctx.owner.fail = true;
     ctx.mp.setPayment('111', { status: 'approved', externalReference: pago.id, amount: 25000 });

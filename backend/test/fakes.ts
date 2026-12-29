@@ -45,7 +45,7 @@ export class FakeOwner implements OwnerNotifier {
   fail = false;
 
   async send(text: string): Promise<void> {
-    if (this.fail) throw new Error('Telegram caído');
+    if (this.fail) throw new Error('Canal de aviso caído');
     this.messages.push(text);
   }
 }

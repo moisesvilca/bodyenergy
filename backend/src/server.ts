@@ -13,13 +13,13 @@ const { db, close } = await createDb({
 });
 await ensureAdmin(db, config.admin);
 
-const { mp, owner, email, telegramConfigured } = createIntegrations(config);
+const { mp, owner, email } = createIntegrations(config);
 const clock = {
   now: () => new Date(),
   today: () => todayIn(config.timezone, new Date()),
 };
 
-const app = await buildApp({ db, config, mp, owner, email, clock, telegramConfigured });
+const app = await buildApp({ db, config, mp, owner, email, clock });
 await app.listen({ port: config.port, host: '0.0.0.0' });
 console.log(`Body Energy escuchando en el puerto ${config.port}`);
 

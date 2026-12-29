@@ -131,25 +131,11 @@ describe('loadConfig', () => {
       DATABASE_URL: 'postgres://x',
       MP_ACCESS_TOKEN: 'a',
       MP_WEBHOOK_SECRET: 'b',
-      TELEGRAM_BOT_TOKEN: 'c',
-      TELEGRAM_CHAT_ID: 'd',
     };
     expect(() => loadConfig({ ...base, JWT_SECRET: 'corto' })).toThrow(
       'JWT_SECRET debe tener al menos 32 caracteres',
     );
     expect(loadConfig({ ...base, JWT_SECRET: 'x'.repeat(32) }).jwtSecret).toHaveLength(32);
-  });
-
-  it('en producción Telegram es opcional: sin token ni chat no lanza', () => {
-    const c = loadConfig({
-      NODE_ENV: 'production',
-      PUBLIC_URL: 'https://gym.test',
-      DATABASE_URL: 'postgres://x',
-      MP_ACCESS_TOKEN: 'a',
-      MP_WEBHOOK_SECRET: 'b',
-      JWT_SECRET: 'x'.repeat(32),
-    });
-    expect(c.telegram).toEqual({ botToken: undefined, chatId: undefined });
   });
 
   it('lee admin solo si están email y password', () => {

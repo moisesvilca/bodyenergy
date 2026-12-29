@@ -14,10 +14,14 @@ export function consoleMercadoPago(publicUrl: string): MercadoPagoGateway {
   };
 }
 
+/**
+ * Aviso al dueño: por ahora solo se registra en el log del servidor.
+ * Para sumar otro canal (WhatsApp, email, Telegram) alcanza con otra implementación de `OwnerNotifier`.
+ */
 export function consoleOwner(): OwnerNotifier {
   return {
     async send(text) {
-      console.log(`[dev] Telegram al dueño: ${text}`);
+      console.log(`[aviso] Aviso al dueño: ${text}`);
     },
   };
 }

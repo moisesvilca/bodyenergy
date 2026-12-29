@@ -1,10 +1,10 @@
-﻿# CLAUDE.md
+# CLAUDE.md
 
 Guía para Claude Code en este repositorio.
 
 ## Qué es
 
-Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personalizado, un profesor y una instructora; ~50–200 alumnas). Este sistema automatiza los cobros: las alumnas pagan la membresía con Mercado Pago desde el celular (link o QR), el dueño recibe un aviso por Telegram con cada pago, las alumnas reciben recordatorios de vencimiento por email, y el dueño administra todo desde un panel.
+Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personalizado, un profesor y una instructora; ~50–200 alumnas). Este sistema automatiza los cobros: las alumnas pagan la membresía con Mercado Pago desde el celular (link o QR), el aviso de cada pago al dueño por ahora solo se registra en el log (pospuesto por decisión del usuario, 2026-12-29; otro canal puede venir después), las alumnas reciben recordatorios de vencimiento por email, y el dueño administra todo desde un panel.
 
 ## Fuente de verdad
 
@@ -32,7 +32,7 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 ## Arquitectura
 
 - `shared/src/contract.ts`: esquemas Zod y tipos de requests/responses.
-- `backend/src/`: `config.ts` (loadConfig), `app.ts` (`buildApp(deps)`), `server.ts` (arranque real y apagado ordenado), `domain/` (funciones puras de fechas, renovación y DNI), `db/` (schema Drizzle y cliente), `integrations/` (Mercado Pago, Telegram, email), `services/`, `routes/` (auth, public, webhooks, admin), `jobs/` (recordatorios, pendiente).
+- `backend/src/`: `config.ts` (loadConfig), `app.ts` (`buildApp(deps)`), `server.ts` (arranque real y apagado ordenado), `domain/` (funciones puras de fechas, renovación y DNI), `db/` (schema Drizzle y cliente), `integrations/` (Mercado Pago, aviso al dueño por log, email), `services/`, `routes/` (auth, public, webhooks, admin), `jobs/` (recordatorios, pendiente).
 - `backend/drizzle/`: migraciones generadas (`npm run db:generate -w backend`).
 - `frontend/src/`: `lib/` (api, format, queries), `components/`, `pages/public/` (pagar, resultado), `pages/admin/` (panel), `demo/` (modo demo sin backend).
 - Producción: un solo servicio en Railway Hobby (`Dockerfile` + `railway.json`) con Postgres; el backend sirve `frontend/dist`.
@@ -48,3 +48,4 @@ Body Energy es un gimnasio chico exclusivo para mujeres (entrenamiento personali
 - Railway Hobby bloquea el SMTP saliente: los recordatorios irán por Resend sobre HTTPS (Task 12, pendiente).
 - `backend/.env` está en `.gitignore`: nunca se commitea ni se imprime.
 - `ensureAdmin` no pisa la contraseña del administrador existente.
+- El aviso al dueño pasa por la interfaz `OwnerNotifier` (hoy solo loguea); el webhook la llama después del commit y sus fallos no se propagan. Un canal nuevo es otra implementación, sin tocar la lógica de pagos.

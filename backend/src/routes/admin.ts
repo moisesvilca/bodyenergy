@@ -14,7 +14,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../db/client.js';
 import { HttpError } from '../errors.js';
-import type { Clock, OwnerNotifier } from '../integrations/types.js';
+import type { Clock } from '../integrations/types.js';
 import { registerManualPayment } from '../services/payments.js';
 import { createPlan, listPlans, updatePlan } from '../services/plans.js';
 import { buildResumen, listPayments } from '../services/reports.js';
@@ -35,8 +35,6 @@ const pagosQuerySchema = z.object({
 type AdminDeps = {
   db: Db;
   clock: Clock;
-  owner: OwnerNotifier;
-  telegramConfigured: boolean;
   timezone: string;
 };
 
@@ -49,7 +47,7 @@ export async function adminRoutes(api: FastifyInstance, deps: AdminDeps): Promis
 }
 
 async function protectedRoutes(api: FastifyInstance, deps: AdminDeps): Promise<void> {
-  const { db, clock, owner, telegramConfigured, timezone } = deps;
+  const { db, clock, timezone } = deps;
 
   api.get('/admin/planes', async (): Promise<Plan[]> => listPlans(db));
 
@@ -97,16 +95,4 @@ async function protectedRoutes(api: FastifyInstance, deps: AdminDeps): Promise<v
   api.get('/admin/resumen', async (): Promise<ResumenResponse> =>
     buildResumen(db, timezone, clock.today()),
   );
-
-  api.post('/admin/telegram/prueba', async (req) => {
-    // Sin bot configurado el notificador solo loguea: no hay que simular un éxito.
-    if (!telegramConfigured) throw new HttpError(502, 'Telegram no está configurado en el servidor');
-    try {
-      await owner.send('✅ Body Energy: los avisos de pagos llegan a este chat.');
-    } catch (err) {
-      req.log.error({ err }, 'Falló la prueba de Telegram');
-      throw new HttpError(502, 'No se pudo enviar el mensaje de Telegram');
-    }
-    return { ok: true };
-  });
 }

@@ -1,5 +1,7 @@
 # BodyEnergy: plan de implementación
 
+> **Nota (2026-12-29):** el usuario decidió quitar Telegram por ahora ("veremos si notificamos más adelante"). El aviso al dueño sigue pasando por `OwnerNotifier` pero solo se registra en el log; no hay `telegram.ts`, ni variables `TELEGRAM_*`, ni `POST /api/admin/telegram/prueba`. Donde este plan nombra Telegram, es historia del diseño original.
+
 > **Cambios del 2026-12-28 (Task 19):** hosting en **Railway Hobby** con Postgres de Railway (o Neon); **dominio propio** decidido por el usuario; Railway Hobby bloquea el SMTP saliente, así que los recordatorios por email van con **Resend sobre HTTPS** (Task 12) y el SMTP de Gmail queda descartado; se agregan `railway.json`, apagado ordenado (SIGTERM/SIGINT) y `.gitattributes` (LF). Las tareas no se reescriben.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

@@ -51,7 +51,7 @@ describe('Pagos manuales, resumen e historial', () => {
   const listarPagos = (qs = '') =>
     ctx.app.inject({ method: 'GET', url: `/api/admin/pagos${qs}`, headers });
 
-  it('pago manual en efectivo renueva, queda en el historial y no manda Telegram', async () => {
+  it('pago manual en efectivo renueva, queda en el historial y no avisa al dueño', async () => {
     const id = await crearAlumna('Ana', '2027-01-05');
     const res = await pagoManual(id);
     expect(res.statusCode).toBe(200);
@@ -136,33 +136,5 @@ describe('Pagos manuales, resumen e historial', () => {
     expect(todos.pagos).toHaveLength(2);
     expect(todos.totalAprobado).toBe(25000);
     expect((await listarPagos('?mes=enero')).statusCode).toBe(400);
-  });
-
-  it('la prueba de Telegram manda el mensaje y da 502 si falla', async () => {
-    const ok = await ctx.app.inject({ method: 'POST', url: '/api/admin/telegram/prueba', headers });
-    expect(ok.statusCode).toBe(200);
-    expect(ok.json()).toEqual({ ok: true });
-    expect(ctx.owner.messages).toEqual(['✅ Body Energy: los avisos de pagos llegan a este chat.']);
-
-    ctx.owner.fail = true;
-    const fail = await ctx.app.inject({ method: 'POST', url: '/api/admin/telegram/prueba', headers });
-    expect(fail.statusCode).toBe(502);
-    expect(fail.json()).toEqual({ error: 'No se pudo enviar el mensaje de Telegram' });
-  });
-
-  it('la prueba de Telegram da 502 si Telegram no está configurado en el servidor', async () => {
-    const sin = await createTestContext({}, { telegramConfigured: false });
-    try {
-      const res = await sin.app.inject({
-        method: 'POST',
-        url: '/api/admin/telegram/prueba',
-        headers: await authHeader(sin),
-      });
-      expect(res.statusCode).toBe(502);
-      expect(res.json()).toEqual({ error: 'Telegram no está configurado en el servidor' });
-      expect(sin.owner.messages).toEqual([]);
-    } finally {
-      await sin.close();
-    }
   });
 });

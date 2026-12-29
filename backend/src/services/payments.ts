@@ -169,7 +169,7 @@ export async function applyApprovedPayment(
 
 /**
  * Pago en efectivo o transferencia cargado por el dueño: se inserta ya aprobado con el
- * plan ACTUAL de la alumna y se renueva con la misma función que el webhook. No avisa por Telegram.
+ * plan ACTUAL de la alumna y se renueva con la misma función que el webhook. No avisa al dueño.
  */
 export async function registerManualPayment(
   db: Db,
@@ -204,7 +204,7 @@ export async function registerManualPayment(
 /**
  * Procesa un pago de Mercado Pago de forma idempotente (el webhook puede repetirse,
  * llegar fuera de orden o en paralelo). Nunca confía en el payload: consulta el pago a MP.
- * El Telegram sale después del commit y sus fallos no se propagan.
+ * El aviso al dueño sale después del commit y sus fallos no se propagan.
  */
 export async function processMpPayment(
   deps: {
@@ -342,7 +342,7 @@ export async function processMpPayment(
     try {
       await deps.owner.send(message);
     } catch (err) {
-      deps.log?.error({ err, mpPaymentId }, 'No se pudo avisar al dueño por Telegram');
+      deps.log?.error({ err, mpPaymentId }, 'No se pudo avisar al dueño');
     }
   }
 }

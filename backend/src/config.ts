@@ -14,7 +14,6 @@ export interface Config {
   migrationsDir: string;
   staticDir: string;
   mp: { accessToken?: string; webhookSecret?: string };
-  telegram: { botToken?: string; chatId?: string };
   smtp: { host: string; port: number; user?: string; password?: string; from?: string };
   admin?: { email: string; password: string };
 }
@@ -76,7 +75,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     migrationsDir: opt(env, 'MIGRATIONS_DIR') ?? 'drizzle',
     staticDir: opt(env, 'STATIC_DIR') ?? '../frontend/dist',
     mp: { accessToken: opt(env, 'MP_ACCESS_TOKEN'), webhookSecret: opt(env, 'MP_WEBHOOK_SECRET') },
-    telegram: { botToken: opt(env, 'TELEGRAM_BOT_TOKEN'), chatId: opt(env, 'TELEGRAM_CHAT_ID') },
     smtp: {
       host: 'smtp.gmail.com',
       port: 465,

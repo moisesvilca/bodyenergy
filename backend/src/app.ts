@@ -20,8 +20,6 @@ export interface AppDeps {
   owner: OwnerNotifier;
   email: EmailSender;
   clock: Clock;
-  /** Si el aviso al dueño es real (Telegram). Por defecto `true`; el servidor lo informa según la config. */
-  telegramConfigured?: boolean;
 }
 
 declare module 'fastify' {
@@ -71,8 +69,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await api.register(adminRoutes, {
         db: deps.db,
         clock: deps.clock,
-        owner: deps.owner,
-        telegramConfigured: deps.telegramConfigured ?? true,
         timezone: config.timezone,
       });
       await api.register(publicRoutes, { db: deps.db, clock: deps.clock, mp: deps.mp, log: app.log });

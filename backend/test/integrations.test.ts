@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIntegrations } from '../src/integrations/index.js';
 import { createMercadoPago } from '../src/integrations/mercadopago.js';
-import { createTelegram } from '../src/integrations/telegram.js';
 import { MpPaymentNotFound } from '../src/integrations/types.js';
 import { testConfig } from './helpers.js';
 
@@ -20,32 +19,6 @@ vi.mock('mercadopago', () => ({
   },
 }));
 
-describe('createTelegram', () => {
-  it('hace POST a sendMessage con chat_id y text', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
-    await createTelegram({ botToken: 'T', chatId: '42' }, fetchMock as unknown as typeof fetch).send('hola');
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe('https://api.telegram.org/botT/sendMessage');
-    expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({ chat_id: '42', text: 'hola' });
-  });
-
-  it('manda el fetch con un signal de timeout', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
-    await createTelegram({ botToken: 'T', chatId: '42' }, fetchMock as unknown as typeof fetch).send('hola');
-    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
-  });
-
-  it('rechaza si Telegram responde con error', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 400 });
-    await expect(
-      createTelegram({ botToken: 'T', chatId: '42' }, fetchMock as unknown as typeof fetch).send('hola'),
-    ).rejects.toThrow(/400/);
-  });
-});
-
 describe('createIntegrations', () => {
   it('sin credenciales usa las implementaciones de consola, sin lanzar', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -62,7 +35,7 @@ describe('createIntegrations', () => {
     warn.mockRestore();
   });
 
-  it('en producción sin Telegram usa la consola, avisa qué falta (sin valores) y no lanza', async () => {
+  it('el aviso al dueño solo se registra en el log, también en producción, y no avisa nada por consola de warn', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const config = testConfig({
@@ -72,26 +45,10 @@ describe('createIntegrations', () => {
     });
     const result = createIntegrations(config);
 
-    expect(result.telegramConfigured).toBe(false);
     await expect(result.owner.send('hola')).resolves.toBeUndefined();
-    expect(log.mock.calls.flat().join(' ')).toContain('[dev] Telegram al dueño: hola');
-    const avisos = warn.mock.calls.flat().join(' ');
-    expect(avisos).toContain('TELEGRAM_BOT_TOKEN');
-    expect(avisos).toContain('TELEGRAM_CHAT_ID');
-    expect(avisos).not.toContain('mp-secreto');
+    expect(log.mock.calls.flat().join(' ')).toContain('Aviso al dueño: hola');
+    expect(warn).not.toHaveBeenCalled();
     log.mockRestore();
-    warn.mockRestore();
-  });
-
-  it('con Telegram configurado lo marca como configurado y no avisa', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const config = testConfig({
-      isProduction: true,
-      telegram: { botToken: 'T', chatId: '42' },
-      smtp: { host: 'h', port: 465, user: 'u@x.com', password: 'p' },
-    });
-    expect(createIntegrations(config).telegramConfigured).toBe(true);
-    expect(warn.mock.calls.flat().join(' ')).not.toContain('Telegram');
     warn.mockRestore();
   });
 });

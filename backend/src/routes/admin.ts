@@ -32,7 +32,13 @@ const pagosQuerySchema = z.object({
   estado: pagoEstadoSchema.optional(),
 });
 
-type AdminDeps = { db: Db; clock: Clock; owner: OwnerNotifier; timezone: string };
+type AdminDeps = {
+  db: Db;
+  clock: Clock;
+  owner: OwnerNotifier;
+  telegramConfigured: boolean;
+  timezone: string;
+};
 
 /** Todo el grupo `/api/admin` va detrás de `requireAdmin`: una ruta nueva nace protegida. */
 export async function adminRoutes(api: FastifyInstance, deps: AdminDeps): Promise<void> {
@@ -43,7 +49,7 @@ export async function adminRoutes(api: FastifyInstance, deps: AdminDeps): Promis
 }
 
 async function protectedRoutes(api: FastifyInstance, deps: AdminDeps): Promise<void> {
-  const { db, clock, owner, timezone } = deps;
+  const { db, clock, owner, telegramConfigured, timezone } = deps;
 
   api.get('/admin/planes', async (): Promise<Plan[]> => listPlans(db));
 
@@ -93,6 +99,8 @@ async function protectedRoutes(api: FastifyInstance, deps: AdminDeps): Promise<v
   );
 
   api.post('/admin/telegram/prueba', async (req) => {
+    // Sin bot configurado el notificador solo loguea: no hay que simular un éxito.
+    if (!telegramConfigured) throw new HttpError(502, 'Telegram no está configurado en el servidor');
     try {
       await owner.send('✅ Body Energy: los avisos de pagos llegan a este chat.');
     } catch (err) {

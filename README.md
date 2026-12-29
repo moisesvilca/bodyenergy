@@ -45,8 +45,8 @@ El repo trae un `Dockerfile` y un `railway.json` (healthcheck en `/api/health`, 
    | `STATIC_DIR` | No | Por defecto `../frontend/dist`. |
    | `MP_ACCESS_TOKEN` | **Sí** | Access Token de Mercado Pago. |
    | `MP_WEBHOOK_SECRET` | **Sí** | Clave secreta de Webhooks (valida `x-signature`). |
-   | `TELEGRAM_BOT_TOKEN` | **Sí** | Token del bot. |
-   | `TELEGRAM_CHAT_ID` | **Sí** | ID del chat del dueño. |
+   | `TELEGRAM_BOT_TOKEN` | Opcional (muy recomendada) | Token del bot. Sin esta variable y `TELEGRAM_CHAT_ID`, el dueño **no recibe avisos de pago** (solo quedan en los logs). |
+   | `TELEGRAM_CHAT_ID` | Opcional (muy recomendada) | ID del chat del dueño. |
    | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | No | **No sirven en Railway Hobby**, que bloquea el SMTP saliente (puertos 25/465/587). |
    | `ADMIN_EMAIL` | **Sí** | Email del administrador del panel. |
    | `ADMIN_PASSWORD` | **Sí** | Contraseña fuerte; definila **antes del primer deploy**. |

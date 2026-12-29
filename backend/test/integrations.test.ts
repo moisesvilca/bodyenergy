@@ -61,6 +61,39 @@ describe('createIntegrations', () => {
     log.mockRestore();
     warn.mockRestore();
   });
+
+  it('en producción sin Telegram usa la consola, avisa qué falta (sin valores) y no lanza', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const config = testConfig({
+      isProduction: true,
+      mp: { accessToken: 'mp-secreto', webhookSecret: 'w' },
+      smtp: { host: 'h', port: 465, user: 'u@x.com', password: 'clave-smtp' },
+    });
+    const result = createIntegrations(config);
+
+    expect(result.telegramConfigured).toBe(false);
+    await expect(result.owner.send('hola')).resolves.toBeUndefined();
+    expect(log.mock.calls.flat().join(' ')).toContain('[dev] Telegram al dueño: hola');
+    const avisos = warn.mock.calls.flat().join(' ');
+    expect(avisos).toContain('TELEGRAM_BOT_TOKEN');
+    expect(avisos).toContain('TELEGRAM_CHAT_ID');
+    expect(avisos).not.toContain('mp-secreto');
+    log.mockRestore();
+    warn.mockRestore();
+  });
+
+  it('con Telegram configurado lo marca como configurado y no avisa', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const config = testConfig({
+      isProduction: true,
+      telegram: { botToken: 'T', chatId: '42' },
+      smtp: { host: 'h', port: 465, user: 'u@x.com', password: 'p' },
+    });
+    expect(createIntegrations(config).telegramConfigured).toBe(true);
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('Telegram');
+    warn.mockRestore();
+  });
 });
 
 describe('createMercadoPago', () => {

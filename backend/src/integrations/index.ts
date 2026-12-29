@@ -10,6 +10,8 @@ export function createIntegrations(config: Config): {
   mp: MercadoPagoGateway;
   owner: OwnerNotifier;
   email: EmailSender;
+  /** `false` si los avisos al dueño solo se registran en los logs (falta el bot o el chat). */
+  telegramConfigured: boolean;
 } {
   const { accessToken } = config.mp;
   const { botToken, chatId } = config.telegram;
@@ -18,7 +20,17 @@ export function createIntegrations(config: Config): {
   const mp = accessToken
     ? createMercadoPago({ accessToken, publicUrl: config.publicUrl })
     : consoleMercadoPago(config.publicUrl);
-  const owner = botToken && chatId ? createTelegram({ botToken, chatId }) : consoleOwner();
+  let owner: OwnerNotifier;
+  if (botToken && chatId) {
+    owner = createTelegram({ botToken, chatId });
+  } else {
+    if (config.isProduction) {
+      console.warn(
+        '[config] Telegram sin configurar (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID): los avisos de pago se registran solo en los logs.',
+      );
+    }
+    owner = consoleOwner();
+  }
 
   let email: EmailSender;
   if (user && password) {
@@ -29,5 +41,5 @@ export function createIntegrations(config: Config): {
     }
     email = consoleEmail();
   }
-  return { mp, owner, email };
+  return { mp, owner, email, telegramConfigured: Boolean(botToken && chatId) };
 }

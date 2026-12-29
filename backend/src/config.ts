@@ -26,8 +26,6 @@ const REQUIRED_IN_PRODUCTION = [
   'DATABASE_URL',
   'MP_ACCESS_TOKEN',
   'MP_WEBHOOK_SECRET',
-  'TELEGRAM_BOT_TOKEN',
-  'TELEGRAM_CHAT_ID',
 ] as const;
 
 /** Un valor vacío cuenta como ausente. */

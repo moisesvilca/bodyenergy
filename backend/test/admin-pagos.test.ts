@@ -149,4 +149,20 @@ describe('Pagos manuales, resumen e historial', () => {
     expect(fail.statusCode).toBe(502);
     expect(fail.json()).toEqual({ error: 'No se pudo enviar el mensaje de Telegram' });
   });
+
+  it('la prueba de Telegram da 502 si Telegram no está configurado en el servidor', async () => {
+    const sin = await createTestContext({}, { telegramConfigured: false });
+    try {
+      const res = await sin.app.inject({
+        method: 'POST',
+        url: '/api/admin/telegram/prueba',
+        headers: await authHeader(sin),
+      });
+      expect(res.statusCode).toBe(502);
+      expect(res.json()).toEqual({ error: 'Telegram no está configurado en el servidor' });
+      expect(sin.owner.messages).toEqual([]);
+    } finally {
+      await sin.close();
+    }
+  });
 });

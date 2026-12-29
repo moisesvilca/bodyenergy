@@ -140,6 +140,18 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...base, JWT_SECRET: 'x'.repeat(32) }).jwtSecret).toHaveLength(32);
   });
 
+  it('en producción Telegram es opcional: sin token ni chat no lanza', () => {
+    const c = loadConfig({
+      NODE_ENV: 'production',
+      PUBLIC_URL: 'https://gym.test',
+      DATABASE_URL: 'postgres://x',
+      MP_ACCESS_TOKEN: 'a',
+      MP_WEBHOOK_SECRET: 'b',
+      JWT_SECRET: 'x'.repeat(32),
+    });
+    expect(c.telegram).toEqual({ botToken: undefined, chatId: undefined });
+  });
+
   it('lee admin solo si están email y password', () => {
     const c = loadConfig({ ADMIN_EMAIL: 'a@b.c', ADMIN_PASSWORD: 'x' });
     expect(c.admin).toEqual({ email: 'a@b.c', password: 'x' });
